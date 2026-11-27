@@ -20,14 +20,14 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`grid gap-4 ${compact ? "md:grid-cols-3" : "lg:grid-cols-3"}`}>
+    <div className={`grid gap-4 ${compact ? "md:grid-cols-3" : "lg:grid-cols-3"}`} data-stagger>
       {(Object.keys(PLANS) as PlanId[]).map((id) => {
         const p = PLANS[id];
         const Icon = ICON[id];
         const featured = id === "pro";
         const current = user && plan.id === id;
         return (
-          <div key={id} className={`spot relative flex flex-col overflow-hidden rounded-3xl border p-6 transition duration-300 hover:-translate-y-1 sm:p-7 ${featured ? "border-transparent bg-[#0B0B0C] text-white shadow-float" : "border-border bg-card shadow-soft"}`}
+          <div key={id} className={`spot relative flex flex-col overflow-hidden rounded-3xl border p-6 transition duration-300 hover:-translate-y-1 sm:p-7 ${featured ? "ring-anim border-transparent bg-[#0B0B0C] text-white shadow-float" : "border-border bg-card shadow-soft"}`}
             onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}>
             {featured && <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-[#2B8FE0]/35 blur-3xl" />}
             <div className="relative flex items-center justify-between">
@@ -66,9 +66,9 @@ export function PricingSection() {
     <section id="cene" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">Cene</p>
-          <h2 className="mt-2 text-4xl font-extrabold sm:text-5xl">Jedan prodat sajt plaća godinu dana.</h2>
-          <p className="mt-3 text-muted-fg">Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.</p>
+          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>Cene</p>
+          <h2 className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">Jedan prodat sajt plaća godinu dana.</h2>
+          <p className="mt-3 text-muted-fg" data-reveal>Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.</p>
         </div>
         <div className="mt-12"><PlanCards /></div>
       </div>

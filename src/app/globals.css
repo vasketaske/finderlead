@@ -190,3 +190,19 @@ h1, h2, h3 { text-wrap-style: balance; }
 .ring-btn > * { background: var(--seg-active); border: 1px solid var(--seg-active-border); box-shadow: var(--seg-active-shadow); border-radius: 9999px; transition: box-shadow .25s ease, transform .15s ease; }
 .ring-btn:hover > * { box-shadow: var(--seg-active-shadow), 0 0 0 1px rgba(90,174,243,.45), 0 0 24px -4px rgba(90,174,243,.55); }
 .ring-btn:active > * { transform: scale(.98); }
+
+/* Slow drifting glow blobs */
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(8%, 6%) scale(1.08); } 66% { transform: translate(-6%, 10%) scale(.94); } 100% { transform: translate(0, 0) scale(1); } }
+.aurora { animation: drift 18s ease-in-out infinite; }
+
+/* Rotating light around the featured plan card */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+.ring-anim { position: relative; isolation: isolate; }
+.ring-anim::after {
+  content: ""; position: absolute; inset: -1.5px; border-radius: inherit; z-index: -1; padding: 1.5px;
+  background: conic-gradient(from var(--angle), transparent 0 60%, #5AAEF3 75%, #ffffff 82%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin-angle 4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .aurora, .ring-anim::after { animation: none; } }

@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpDown, BookmarkCheck, ChevronDown, Info, Loader2, MapPin, Radar, Search, Wand2 } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Info, Loader2, MapPin, Search } from "lucide-react";
 import { AuthProvider, useAuth } from "@/lib/client";
 import { Navbar, type View } from "@/components/Navbar";
 import { AuthModal } from "@/components/AuthModal";
 import { HeroLens } from "@/components/HeroLens";
 import { LockedCard, ResultCard } from "@/components/ResultCard";
 import { PricingSection, UpgradeModal } from "@/components/Pricing";
+import { BigFooter, FinalCta, HowItWorksPinned, StatsBand } from "@/components/Landing";
+import { MotionRoot, ScrollTrigger, Tilt } from "@/components/motion";
 import { DetailPanel } from "@/components/DetailPanel";
 import { LeadsView } from "@/components/LeadsView";
-import { Logo, LogoMark } from "@/components/Logo";
+import { LogoMark } from "@/components/Logo";
 import { CATEGORIES } from "@/lib/categories";
 import { Examples, Faq, StepLoop } from "@/components/Sections";
 import type { Business, SearchResponse } from "@/lib/types";
@@ -30,6 +32,7 @@ export default function Page() {
 function App() {
   const [view, setView] = useState<View>("search");
   return (
+    <MotionRoot deps={[view]}>
     <div className="flex min-h-dvh flex-col">
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top,0px)] bg-bg" />
       <Navbar view={view} setView={setView} />
@@ -40,21 +43,11 @@ function App() {
           </main>
         )}
       </div>
-      <Footer />
+      <BigFooter onNav={(id) => { setView("search"); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80); }} />
       <AuthModal />
       <UpgradeModal />
     </div>
-  );
-}
-
-/** Splits a phrase into words that slide up one after another. */
-function Words({ text, delay = 0, className = "" }: { text: string; delay?: number; className?: string }) {
-  return (
-    <>
-      {text.split(" ").map((w, i) => (
-        <span key={i}><span className={`word ${className}`}><span style={{ animationDelay: `${delay + i * 70}ms` }}>{w}</span></span>{" "}</span>
-      ))}
-    </>
+    </MotionRoot>
   );
 }
 
@@ -111,21 +104,20 @@ function SearchView() {
   }
 
   const showResults = loading || data || error;
+  useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 120); return () => clearTimeout(t); }, [showResults, data]);
 
   return (
     <>
       {/* HERO */}
       <section id="pretraga" className="relative -mt-20 overflow-hidden pt-20">
         <div aria-hidden className="gridlines pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_30%_0%,#000_30%,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute -top-48 right-[-15%] size-[720px] rounded-full bg-accent/15 blur-[120px]" />
+        <div aria-hidden className="aurora pointer-events-none absolute top-1/3 -left-40 size-[480px] rounded-full bg-fg/[.06] blur-[110px]" />
+        <div aria-hidden className="aurora pointer-events-none absolute -top-48 right-[-15%] size-[720px] rounded-full bg-accent/15 blur-[120px]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:pt-20">
           <div className="min-w-0">
             <div className="rise"><StepLoop /></div>
-            <h1 className="mt-6 text-[2.9rem] leading-[0.98] font-extrabold sm:text-7xl">
-              <Words text="Nađi biznise" />
-              <span className="word"><span className="relative text-primary" style={{ animationDelay: "140ms" }}>bez&nbsp;sajta.</span></span>{" "}
-              <br />
-              <Words text="Pre konkurencije." delay={260} />
+            <h1 className="mt-6 text-[2.9rem] leading-[0.98] font-extrabold sm:text-7xl" data-split="load">
+              Nađi biznise <span className="text-primary">bez&nbsp;sajta.</span><br />Pre konkurencije.
             </h1>
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-muted-fg" style={{ animationDelay: ".35s" }}>
               FinderLead skenira Google Maps, pronalazi biznise koji nemaju website i od njihovih recenzija pravi gotov sajt ili prompt za tvog AI agenta.
@@ -163,11 +155,12 @@ function SearchView() {
               </div>
             </form>
           </div>
-          <div className="rise hidden px-8 sm:block lg:px-0" style={{ animationDelay: ".2s" }}><HeroLens /></div>
+          <div className="rise hidden px-8 sm:block lg:px-0" style={{ animationDelay: ".2s" }} data-parallax="0.08"><Tilt max={6}><HeroLens /></Tilt></div>
         </div>
       </section>
 
       <Marquee />
+      <StatsBand />
 
       {/* RESULTS */}
       {showResults && (
@@ -180,9 +173,10 @@ function SearchView() {
         </section>
       )}
 
-      <HowItWorks />
+      <HowItWorksPinned />
       <Examples />
       <PricingSection />
+      <FinalCta />
       <Faq />
 
       {selectedId && (
@@ -316,74 +310,16 @@ function Marquee() {
   const items = CATEGORIES.map((c) => c.label);
   return (
     <div className="relative overflow-hidden border-y border-border bg-card py-5" aria-hidden>
-      <div className="marquee flex w-max gap-10 whitespace-nowrap">
+      <div data-skew><div className="marquee flex w-max gap-10 whitespace-nowrap">
         {[...items, ...items].map((t, i) => (
           <span key={i} className="flex items-center gap-10 font-display text-2xl font-extrabold tracking-tight text-fg/85 sm:text-3xl">
             {t}<LogoMark size={22} className="text-primary" />
           </span>
         ))}
-      </div>
+      </div></div>
       <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-card" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-card" />
     </div>
-  );
-}
-
-function HowItWorks() {
-  const { user, requireAuth } = useAuth();
-  const steps = [
-    { icon: Radar, t: "Skeniraj kraj", d: "Izaberi delatnost i grad. Pregledamo do 60 biznisa te delatnosti sa Google Maps." },
-    { icon: BookmarkCheck, t: "Izaberi mete", d: "Ostaju samo oni bez sajta, rangirani po skoru: više recenzija i bolja ocena znače topliji lid." },
-    { icon: Wand2, t: "Pošalji im sajt", d: "Jednim klikom gotov sajt sa njihovim recenzijama i mapom, ili prompt za tvog AI agenta." },
-  ];
-  return (
-    <section id="kako-radi" className="scroll-mt-24 border-t border-border">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">Kako radi</p>
-            <h2 className="mt-2 text-4xl font-extrabold sm:text-5xl">Od mape do klijenta. Tri koraka.</h2>
-          </div>
-        </div>
-        <ol className="mt-12 grid gap-4 md:grid-cols-3">
-          {steps.map(({ icon: Icon, t, d }, i) => (
-            <li key={t} className="spot group relative overflow-hidden rounded-3xl border border-border bg-card p-8 shadow-soft transition hover:-translate-y-1 hover:border-fg/20"
-              onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}>
-              <span className="absolute -top-6 -right-2 font-display text-[9rem] leading-none font-extrabold text-muted transition group-hover:text-primary-soft" aria-hidden>{i + 1}</span>
-              <span className="relative grid size-12 place-items-center rounded-2xl bg-fg text-bg"><Icon className="size-6" aria-hidden /></span>
-              <h3 className="relative mt-6 text-2xl font-extrabold">{t}</h3>
-              <p className="relative mt-2 leading-relaxed text-muted-fg">{d}</p>
-            </li>
-          ))}
-        </ol>
-        {!user && (
-          <div className="relative mt-14 overflow-hidden rounded-[32px] bg-ink p-8 text-on-ink sm:p-12">
-            <div aria-hidden className="gridlines absolute inset-0 opacity-40 [--grid:rgba(255,255,255,.06)]" />
-            <LogoMark size={340} className="pointer-events-none absolute -right-10 -bottom-24 text-white/[.05]" />
-            <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-              <div className="max-w-xl">
-                <p className="font-display text-3xl font-extrabold sm:text-4xl">Svaki lid na jednom mestu. Do potpisa.</p>
-                <p className="mt-2 text-white/65">Besplatan nalog: lista lidova, statusi od prvog poziva do ugovora i beleške za svaki kontakt.</p>
-              </div>
-              <button onClick={() => requireAuth(() => window.scrollTo({ top: 0, behavior: "smooth" }))} className="group inline-flex h-14 shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white px-7 font-display font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_50px_-12px_rgba(90,174,243,.7)]">
-                Napravi besplatan nalog <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-10 text-sm text-muted-fg sm:flex-row sm:px-6">
-        <Logo height={26} className="text-fg" />
-        <p>Podaci: Google Maps Platform · © {new Date().getFullYear()} FinderLead</p>
-      </div>
-    </footer>
   );
 }
 

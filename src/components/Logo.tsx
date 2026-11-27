@@ -1,9 +1,9 @@
 import { MARK_PATH, MARK_VIEWBOX, WORDMARK_GLINT, WORDMARK_INK, WORDMARK_VIEWBOX } from "./brand-paths";
 
 /** FinderLead wordmark. Letters follow `currentColor` (black on light, white on dark); the lens glint stays blue. */
-export function Logo({ height = 28, className = "" }: { height?: number; className?: string }) {
+export function Logo({ height = 28, className = "", fluid = false }: { height?: number; className?: string; fluid?: boolean }) {
   return (
-    <svg viewBox={WORDMARK_VIEWBOX} style={{ height, width: "auto" }} className={className} role="img" aria-label="FinderLead">
+    <svg viewBox={WORDMARK_VIEWBOX} style={fluid ? { width: "100%", height: "auto" } : { height, width: "auto" }} className={className} role="img" aria-label="FinderLead">
       <path d={WORDMARK_INK} fill="currentColor" fillRule="evenodd" />
       <path d={WORDMARK_GLINT} fill="#2B8FE0" className="glint" />
     </svg>

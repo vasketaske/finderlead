@@ -5,6 +5,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { DEMO } from "@/lib/demo-data";
 import { buildSite } from "@/lib/site-template";
 import { Modal } from "./ui";
+import { Tilt } from "./motion";
 
 /** Replaces the generic eyebrow: the product's own 3-step loop, lit up one step at a time. */
 export function StepLoop() {
@@ -62,15 +63,15 @@ export function Examples() {
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">Primeri sajtova</p>
-            <h2 className="mt-2 text-4xl font-extrabold sm:text-5xl">Svaka delatnost dobija svoj izgled.</h2>
+            <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>Primeri sajtova</p>
+            <h2 className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">Svaka delatnost dobija svoj izgled.</h2>
           </div>
           <p className="max-w-sm text-muted-fg">Ovo su pravi rezultati generatora: boje, fontovi i usluge se biraju po delatnosti, a tekst dolazi iz recenzija i podataka sa mape.</p>
         </div>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {sites.map(({ b, html }, i) => (
-            <li key={b.id} className="rise" style={{ animationDelay: `${i * 80}ms` }}>
-              <button onClick={() => setOpen(b.id)} className="group block w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-bg text-left shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-fg/30 hover:shadow-float">
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+          {sites.map(({ b, html }) => (
+            <li key={b.id}>
+              <Tilt><button onClick={() => setOpen(b.id)} className="group block w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-bg text-left shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-fg/30 hover:shadow-float">
                 <div className="flex items-center gap-1.5 border-b border-border bg-card px-3 py-2.5" aria-hidden>
                   <span className="size-2.5 rounded-full bg-border" /><span className="size-2.5 rounded-full bg-border" /><span className="size-2.5 rounded-full bg-border" />
                   <span className="ml-2 truncate rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-fg">{b.category.toLowerCase()}</span>
@@ -83,7 +84,7 @@ export function Examples() {
                   </div>
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted transition group-hover:bg-fg group-hover:text-bg"><ArrowUpRight className="size-5" aria-hidden /></span>
                 </div>
-              </button>
+              </button></Tilt>
             </li>
           ))}
         </ul>
@@ -111,10 +112,10 @@ export function Faq() {
     <section id="pitanja" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">Pitanja</p>
-          <h2 className="mt-2 text-4xl font-extrabold sm:text-5xl">Sve što te zanima pre prve pretrage.</h2>
+          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>Pitanja</p>
+          <h2 className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">Sve što te zanima pre prve pretrage.</h2>
         </div>
-        <div className="divide-y divide-border border-y border-border">
+        <div className="divide-y divide-border border-y border-border" data-stagger>
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-1">
               <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
