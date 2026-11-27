@@ -211,3 +211,17 @@ h1, h2, h3 { text-wrap-style: balance; }
    which cut off descenders (g, j, p, y) and diacritics (Ć, Š). Grow the clip box
    without moving the text. */
 .sw-mask { padding: .08em .04em .24em; margin: -.08em -.04em -.24em; }
+
+/* Gift reveal */
+.font-hand { font-family: var(--font-hand), "Caveat", cursive; }
+@keyframes rays-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.gift-rays { background: repeating-conic-gradient(from 0deg, rgba(90,174,243,.22) 0 7deg, transparent 7deg 22deg); animation: rays-spin 18s linear infinite; -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 68%); mask-image: radial-gradient(circle, #000 8%, transparent 68%); }
+@keyframes shimmer-x { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.shimmer-text { background: linear-gradient(100deg, #fff 30%, #9fd0ff 45%, #ffffff 50%, #5AAEF3 55%, #fff 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer-x 3.2s linear infinite; }
+@keyframes float-up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-70vh) scale(1); opacity: 0; } }
+.sparkle { animation: float-up linear infinite; }
+@keyframes box-shine { 0%, 60% { transform: translateX(-160%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }
+.box-shine { animation: box-shine 3.4s ease-in-out infinite; }
+@keyframes hint-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+.hint-ring { animation: hint-ring 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .gift-rays, .shimmer-text, .sparkle, .box-shine, .hint-ring { animation: none; } }

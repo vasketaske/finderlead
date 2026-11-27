@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Caveat, Inter, Outfit } from "next/font/google";
 import { THEME_BOOT } from "@/lib/theme";
 import "./globals.css";
 
 const heading = Outfit({ subsets: ["latin", "latin-ext"], variable: "--font-heading", weight: ["500", "600", "700", "800"] });
 const body = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body" });
+const hand = Caveat({ subsets: ["latin", "latin-ext"], variable: "--font-hand", weight: ["500", "700"] });
 
 export const metadata: Metadata = {
   title: "FinderLead – pronađi biznise bez sajta",
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="sr" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body className={`${heading.variable} ${body.variable} antialiased`}>{children}</body>
+      <body className={`${heading.variable} ${body.variable} ${hand.variable} antialiased`}>{children}</body>
     </html>
   );
 }
