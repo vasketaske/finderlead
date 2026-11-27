@@ -85,7 +85,9 @@ export const storeKind = sbClient ? "supabase" : "file";
 export function explainStoreError(err: unknown): string {
   const m = String((err as Error)?.message ?? err).toLowerCase();
   if (!sbClient) return "Supabase nije podešen: u Vercel dodaj SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY, pa uradi Redeploy.";
-  if (m.includes("could not find the table") || m.includes("does not exist") || m.includes("schema cache")) return "Tabele u bazi ne postoje: u Supabase SQL Editoru pokreni supabase/schema.sql.";
+  const raw = String((err as Error)?.message ?? err).slice(0, 180);
+  if (m.includes("could not find the table") || m.includes("relation") && m.includes("does not exist")) return `Tabele u bazi ne postoje: u Supabase SQL Editoru pokreni supabase/schema.sql. (Baza kaže: ${raw})`;
+  if (m.includes("column") && m.includes("does not exist") || m.includes("schema cache")) return `Tabele postoje, ali nisu kao u supabase/schema.sql. Pokreni schema.sql ponovo. (Baza kaže: ${raw})`;
   if (m.includes("row-level security") || m.includes("permission denied")) return "Upisan je javni (anon/publishable) ključ. U SUPABASE_SERVICE_ROLE_KEY stavi service_role ili sb_secret_ ključ.";
   if (m.includes("invalid api key") || m.includes("jwt") || m.includes("unauthorized") || m.includes("invalid authentication")) return "SUPABASE_SERVICE_ROLE_KEY nije ispravan. Kopiraj ga ponovo iz Supabase → Project Settings → API Keys.";
   if (m.includes("fetch failed") || m.includes("enotfound") || m.includes("getaddrinfo")) return "SUPABASE_URL nije ispravan (treba da izgleda kao https://xxxx.supabase.co).";
@@ -96,7 +98,7 @@ export function explainStoreError(err: unknown): string {
 export async function checkStore(): Promise<{ ok: boolean; detail: string }> {
   if (!sbClient) return { ok: false, detail: explainStoreError(null) };
   for (const table of ["users", "leads"]) {
-    const { error } = await sbClient.from(table).select("*", { count: "exact", head: true });
+    const { error } = await sbClient.from(table).select("*").limit(1);
     if (error) return { ok: false, detail: explainStoreError(error) };
   }
   return { ok: true, detail: "Supabase je povezan i tabele postoje." };

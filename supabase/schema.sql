@@ -21,3 +21,6 @@ create table if not exists public.leads (
 -- Only the server (service role key) may read or write. No public access.
 alter table public.users enable row level security;
 alter table public.leads enable row level security;
+
+-- Make the API see the new tables right away.
+notify pgrst, 'reload schema';
