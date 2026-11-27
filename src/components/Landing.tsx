@@ -190,14 +190,18 @@ export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
   const links: [string, string][] = [["pretraga", "Pretraga"], ["kako-radi", "Kako radi"], ["primeri", "Primeri sajtova"], ["cene", "Cene"], ["pitanja", "Pitanja"]];
   return (
     <footer className="relative overflow-hidden border-t border-border bg-card">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-16 pb-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      {/* big wordmark sits behind the footer text as a watermark */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-[58%] opacity-[.07]">
+        <div className="mx-auto max-w-7xl px-4 text-fg sm:px-6"><Logo fluid /></div>
+      </div>
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 pt-24 pb-14 sm:px-6 sm:pt-32 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo height={34} className="text-fg" />
           <p className="mt-4 max-w-sm text-muted-fg">Pronalazi lokalne biznise bez sajta na Google Maps i pravi im sajt za par sekundi.</p>
         </div>
         <nav aria-label="Footer">
           <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">Proizvod</p>
-          <ul className="mt-4 space-y-2.5">
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:block sm:space-y-2.5">
             {links.map(([id, label]) => <li key={id}><button onClick={() => onNav(id)} className="cursor-pointer font-medium hover:text-primary">{label}</button></li>)}
           </ul>
         </nav>
@@ -206,10 +210,7 @@ export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
           <p className="mt-4 text-sm leading-relaxed text-muted-fg">Biznisi, ocene i radno vreme dolaze iz Google Maps Platform u trenutku pretrage.</p>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6" aria-hidden>
-        <div className="translate-y-[18%] text-fg/[.06]" data-parallax="-0.08"><Logo fluid /></div>
-      </div>
-      <div className="relative border-t border-border">
+      <div className="relative z-10 border-t border-border">
         <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-muted-fg sm:px-6">© {new Date().getFullYear()} FinderLead</p>
       </div>
     </footer>
