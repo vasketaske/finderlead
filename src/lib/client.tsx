@@ -11,6 +11,8 @@ type Ctx = {
   leads: SavedLead[];
   authOpen: AuthMode | null;
   openAuth: (mode?: AuthMode, then?: () => void) => void;
+  /** Switch between register/login inside the open dialog without dropping the pending action. */
+  switchAuthMode: (mode: AuthMode) => void;
   closeAuth: () => void;
   login: (email: string, password: string) => Promise<FieldError | null>;
   register: (name: string, email: string, password: string) => Promise<FieldError | null>;
@@ -60,6 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: Ctx = {
     user, ready, leads, authOpen,
     openAuth: (mode = "register", then) => { setAuthOpen(mode); setPending(() => then ?? null); },
+    switchAuthMode: (mode) => setAuthOpen(mode),
     closeAuth: () => { setAuthOpen(null); setPending(null); },
     login: async (email, password) => {
       try { afterAuth((await api<{ user: PublicUser }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) })).user); return null; }

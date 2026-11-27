@@ -10,7 +10,7 @@ declare global { interface Window { __GF_DEMO__?: boolean } }
 
 // Split-layout auth modal (pattern from 21st.dev "Auth Modal" / "Login Form Card").
 export function AuthModal() {
-  const { authOpen, closeAuth, login, register, openAuth } = useAuth();
+  const { authOpen, closeAuth, login, register, switchAuthMode } = useAuth();
   const [mode, setMode] = useState(authOpen ?? "register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -70,7 +70,7 @@ export function AuthModal() {
 
           <div className="mt-6 grid grid-cols-2 rounded-xl bg-muted p-1 text-sm font-semibold" role="tablist">
             {(["register", "login"] as const).map((m) => (
-              <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); openAuth(m); }}
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); switchAuthMode(m); }}
                 className={`h-10 cursor-pointer rounded-lg transition ${mode === m ? "bg-card text-fg shadow-soft" : "text-muted-fg hover:text-fg"}`}>
                 {m === "register" ? "Registracija" : "Prijava"}
               </button>
@@ -103,7 +103,7 @@ export function AuthModal() {
 
           <p className="mt-5 text-center text-sm text-muted-fg">
             {isReg ? "Već imaš nalog? " : "Nemaš nalog? "}
-            <button onClick={() => { const m = isReg ? "login" : "register"; setMode(m); setErr(null); openAuth(m); }} className="cursor-pointer font-semibold text-primary hover:underline">
+            <button onClick={() => { const m = isReg ? "login" : "register"; setMode(m); setErr(null); switchAuthMode(m); }} className="cursor-pointer font-semibold text-primary hover:underline">
               {isReg ? "Prijavi se" : "Registruj se"}
             </button>
           </p>
