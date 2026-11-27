@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const user = await store.userById(userId);
   if (!user) return NextResponse.json({ ok: true, ignored: "unknown user" });
 
-  const plan = planForVariant(a.variant_id);
+  const plan = planForVariant(a.variant_id, [a.variant_name, a.product_name]);
   const portal: string | null = a.urls?.customer_portal ?? null;
   const status: string = a.status ?? "";
 

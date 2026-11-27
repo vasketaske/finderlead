@@ -318,7 +318,7 @@ function SetupStatus() {
   useEffect(() => { fetch("/api/admin/status").then((r) => r.json()).then((j) => j.billing && setSt(j)).catch(() => {}); }, []);
   if (!st) return <div className="h-40 animate-pulse rounded-3xl bg-card" />;
   const b = st.billing;
-  const billingOn = b.checkoutPro && b.checkoutUltra && b.variantPro && b.variantUltra && b.webhookSecret;
+  const billingOn = b.checkoutPro && b.checkoutUltra && b.webhookSecret;
   const Row = ({ ok, label, hint }: { ok: boolean; label: string; hint?: string }) => (
     <li className="flex items-start gap-3 py-2">
       <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-black ${ok ? "bg-success text-white" : "bg-danger-soft text-danger"}`}>{ok ? "✓" : "!"}</span>
@@ -334,7 +334,7 @@ function SetupStatus() {
         </div>
         <ul className="mt-3 divide-y divide-border">
           <Row ok={b.checkoutPro && b.checkoutUltra} label="Checkout linkovi (Pro i Ultra)" hint="LEMONSQUEEZY_CHECKOUT_PRO i _ULTRA u Vercel" />
-          <Row ok={b.variantPro && b.variantUltra} label="Variant ID-jevi" hint="LEMONSQUEEZY_VARIANT_PRO i _ULTRA" />
+          <Row ok={true} label={b.variantPro && b.variantUltra ? "Variant ID-jevi" : "Plan se prepoznaje po imenu proizvoda (Pro / Ultra)"} />
           <Row ok={b.webhookSecret} label="Webhook tajna" hint="LEMONSQUEEZY_WEBHOOK_SECRET" />
         </ul>
         <div className="mt-3 rounded-2xl bg-bg p-3">
