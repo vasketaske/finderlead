@@ -27,8 +27,8 @@ export function MotionRoot({ children, deps = [] }: { children: React.ReactNode;
       const q = gsap.utils.selector(root);
 
       q("[data-split]").forEach((el: HTMLElement) => {
-        const split = SplitText.create(el, { type: "words,chars", mask: "words" });
-        gsap.fromTo(split.chars, { yPercent: 110, opacity: 0, rotate: 6 }, {
+        const split = SplitText.create(el, { type: "words,chars", mask: "words", wordsClass: "sw" });
+        gsap.fromTo(split.chars, { yPercent: 135, opacity: 0, rotate: 6 }, {
           yPercent: 0, opacity: 1, rotate: 0, duration: 0.9, ease: "power4.out", stagger: 0.018,
           delay: el.dataset.split === "load" ? 0.15 : 0,
           scrollTrigger: el.dataset.split === "load" ? undefined : { trigger: el, start: "top 85%" },

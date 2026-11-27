@@ -206,3 +206,8 @@ h1, h2, h3 { text-wrap-style: balance; }
   animation: spin-angle 4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .aurora, .ring-anim::after { animation: none; } }
+
+/* Headline letter reveal: SplitText clips each word in a mask the height of the line,
+   which cut off descenders (g, j, p, y) and diacritics (Ć, Š). Grow the clip box
+   without moving the text. */
+.sw-mask { padding: .08em .04em .24em; margin: -.08em -.04em -.24em; }
