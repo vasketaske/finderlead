@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { EMAIL_RE, hashPassword, newId, startSession, toPublic } from "@/lib/auth";
-import { store } from "@/lib/store";
+import { explainStoreError, store } from "@/lib/store";
 
 export async function POST(req: Request) {
   const { name = "", email = "", password = "" } = await req.json().catch(() => ({}));
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     if (!(await store.createUser(user))) return NextResponse.json({ error: "Nalog sa ovim emailom već postoji. Prijavi se.", field: "email" }, { status: 409 });
   } catch (err) {
     console.error("register failed", err);
-    return NextResponse.json({ error: "Nalog trenutno ne može da se napravi. Pokušaj ponovo za minut." }, { status: 503 });
+    return NextResponse.json({ error: `Nalog ne može da se napravi. ${explainStoreError(err)}` }, { status: 503 });
   }
   await startSession(user.id);
   return NextResponse.json({ user: toPublic(user) });

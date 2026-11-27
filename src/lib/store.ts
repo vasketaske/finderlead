@@ -75,8 +75,29 @@ function supabaseStore(sb: SupabaseClient): Store {
   };
 }
 
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-export const store: Store = url && key
-  ? supabaseStore(createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }))
-  : fileStore;
+const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+const sbClient = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+export const store: Store = sbClient ? supabaseStore(sbClient) : fileStore;
+export const storeKind = sbClient ? "supabase" : "file";
+
+/** Turns a storage error into a plain explanation of what is misconfigured. */
+export function explainStoreError(err: unknown): string {
+  const m = String((err as Error)?.message ?? err).toLowerCase();
+  if (!sbClient) return "Supabase nije podešen: u Vercel dodaj SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY, pa uradi Redeploy.";
+  if (m.includes("could not find the table") || m.includes("does not exist") || m.includes("schema cache")) return "Tabele u bazi ne postoje: u Supabase SQL Editoru pokreni supabase/schema.sql.";
+  if (m.includes("row-level security") || m.includes("permission denied")) return "Upisan je javni (anon/publishable) ključ. U SUPABASE_SERVICE_ROLE_KEY stavi service_role ili sb_secret_ ključ.";
+  if (m.includes("invalid api key") || m.includes("jwt") || m.includes("unauthorized") || m.includes("invalid authentication")) return "SUPABASE_SERVICE_ROLE_KEY nije ispravan. Kopiraj ga ponovo iz Supabase → Project Settings → API Keys.";
+  if (m.includes("fetch failed") || m.includes("enotfound") || m.includes("getaddrinfo")) return "SUPABASE_URL nije ispravan (treba da izgleda kao https://xxxx.supabase.co).";
+  return "Baza je vratila grešku: " + String((err as Error)?.message ?? err).slice(0, 200);
+}
+
+/** Read-only connectivity check used by /api/health. */
+export async function checkStore(): Promise<{ ok: boolean; detail: string }> {
+  if (!sbClient) return { ok: false, detail: explainStoreError(null) };
+  for (const table of ["users", "leads"]) {
+    const { error } = await sbClient.from(table).select("*", { count: "exact", head: true });
+    if (error) return { ok: false, detail: explainStoreError(error) };
+  }
+  return { ok: true, detail: "Supabase je povezan i tabele postoje." };
+}
