@@ -6,6 +6,7 @@ import {
   Phone, Sparkles, Star, Wand2,
 } from "lucide-react";
 import { InitialsTile, Modal, ScoreRing, Stars } from "./ui";
+import { SiteEditor } from "./SiteEditor";
 import { LogoMark } from "./Logo";
 import { leadScore, type BusinessDetails } from "@/lib/types";
 import { buildAgentPrompt } from "@/lib/prompt";
@@ -15,7 +16,12 @@ import { useAuth } from "@/lib/client";
 type Tab = "overview" | "reviews" | "build";
 
 export function DetailPanel({ id, city }: { id: string; city?: string }) {
-  const { user, requireAuth, isSaved, saveLead } = useAuth();
+  const { user, requireAuth, isSaved, saveLead, plan, openUpgrade } = useAuth();
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const [editor, setEditor] = useState(false);
+  // Runs after sign-in too, so it reads the plan through a ref instead of this render's value.
+  const openEditor = () => requireAuth(() => (planRef.current.siteBuilder ? setEditor(true) : openUpgrade("Pravi i objavljuj sajtove uz Pro plan")));
   const [d, setD] = useState<BusinessDetails | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
@@ -175,22 +181,23 @@ export function DetailPanel({ id, city }: { id: string; city?: string }) {
             {!user && (
               <div className="flex items-start gap-3 rounded-2xl bg-primary-soft p-4 text-sm">
                 <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                <p><b>Potreban je nalog.</b> Napravi besplatan nalog da generišeš sajt i prompt i sačuvaš ovaj biznis u lidove.</p>
+                <p><b>Potreban je nalog.</b> Napravi besplatan nalog da kopiraš AI prompt i sačuvaš ovaj biznis. Sajt i objava su u Pro planu.</p>
               </div>
             )}
             {/* site card */}
             <div className="overflow-hidden rounded-2xl border border-border">
               <div ref={thumbRef} className="relative h-56 overflow-hidden border-b border-border bg-bg">
-                <iframe title={`Minijatura sajta ${d.name}`} srcDoc={site} tabIndex={-1} aria-hidden className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white" style={{ width: 1280, height: 900, transform: `scale(${thumbScale})` }} />
+                <iframe title={`Minijatura sajta ${d.name}`} srcDoc={site} tabIndex={-1} aria-hidden className={`pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white ${plan.siteBuilder ? "" : "blur-[3px]"}`} style={{ width: 1280, height: 900, transform: `scale(${thumbScale})` }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent" />
+                {!plan.siteBuilder && <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-fg px-3 py-1 text-xs font-bold text-bg"><Lock className="size-3.5" aria-hidden /> Pro</span>}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
-                  <p className="font-bold">Gotov sajt</p>
-                  <p className="text-sm text-muted-fg">Recenzije, radno vreme, mapa i SEO. Spreman za slanje vlasniku.</p>
+                  <p className="font-bold">Gotov sajt + vizuelni editor</p>
+                  <p className="text-sm text-muted-fg">Menjaj boje, tekst i sekcije, pa ga objavi online jednim klikom.</p>
                 </div>
-                <button onClick={() => requireAuth(() => setModal({ kind: "site", html: site }))} className="btn-primary inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-5 font-semibold">
-                  <Wand2 className="size-4" aria-hidden /> Otvori sajt
+                <button onClick={openEditor} className="btn-primary inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-5 font-semibold">
+                  {plan.siteBuilder || !user ? <Wand2 className="size-4" aria-hidden /> : <Lock className="size-4" aria-hidden />} {plan.siteBuilder || !user ? "Otvori editor" : "Otključaj u Pro"}
                 </button>
               </div>
             </div>
@@ -221,6 +228,7 @@ export function DetailPanel({ id, city }: { id: string; city?: string }) {
         )}
       </div>
 
+      {editor && <SiteEditor d={d} onClose={() => setEditor(false)} />}
       {modal && (
         <Modal size="full" title={modal.kind === "site" ? `Sajt: ${d.name}` : "Prompt za AI agenta"} onClose={() => setModal(null)}
           actions={modal.kind === "site" ? (

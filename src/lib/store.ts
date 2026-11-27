@@ -4,9 +4,10 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { LeadStatus, SavedLead } from "./types";
+import type { LeadStatus, PublishedSite, SavedLead } from "./types";
 
-export type UserRecord = { id: string; name: string; email: string; salt: string; hash: string; createdAt: string };
+export type UserRecord = { id: string; name: string; email: string; salt: string; hash: string; createdAt: string; plan?: string };
+export type SiteRecord = PublishedSite & { userId: string; html: string };
 type LeadPatch = { status?: LeadStatus; note?: string };
 
 interface Store {
@@ -18,10 +19,15 @@ interface Store {
   addLead(userId: string, lead: SavedLead): Promise<void>;
   updateLead(userId: string, id: string, patch: LeadPatch): Promise<void>;
   deleteLead(userId: string, id: string): Promise<void>;
+  listSites(userId: string): Promise<PublishedSite[]>;
+  getSite(slug: string): Promise<SiteRecord | null>;
+  /** Insert or replace (same slug, same owner). */
+  saveSite(site: SiteRecord): Promise<void>;
+  deleteSite(userId: string, slug: string): Promise<void>;
 }
 
 /* ---------- JSON file ---------- */
-type FileDB = { users: UserRecord[]; leads: Record<string, SavedLead[]> };
+type FileDB = { users: UserRecord[]; leads: Record<string, SavedLead[]>; sites?: SiteRecord[] };
 const FILE = path.join(process.cwd(), "data", "db.json");
 let queue: Promise<unknown> = Promise.resolve();
 async function readFile(): Promise<FileDB> {
@@ -46,12 +52,18 @@ const fileStore: Store = {
   addLead: (userId, lead) => mutate((db) => { const l = (db.leads[userId] ??= []); if (!l.some((x) => x.id === lead.id)) l.unshift(lead); }),
   updateLead: (userId, id, patch) => mutate((db) => { const x = (db.leads[userId] ?? []).find((l) => l.id === id); if (x) Object.assign(x, patch); }),
   deleteLead: (userId, id) => mutate((db) => { db.leads[userId] = (db.leads[userId] ?? []).filter((l) => l.id !== id); }),
+  listSites: async (userId) => ((await readFile()).sites ?? []).filter((x) => x.userId === userId).map(({ html: _h, userId: _u, ...rest }) => rest),
+  getSite: async (slug) => ((await readFile()).sites ?? []).find((x) => x.slug === slug) ?? null,
+  saveSite: (site) => mutate((db) => { db.sites = [site, ...(db.sites ?? []).filter((x) => x.slug !== site.slug)]; }),
+  deleteSite: (userId, slug) => mutate((db) => { db.sites = (db.sites ?? []).filter((x) => !(x.slug === slug && x.userId === userId)); }),
 };
 
 /* ---------- Supabase ---------- */
-type UserRow = { id: string; name: string; email: string; salt: string; hash: string; created_at: string };
+type UserRow = { id: string; name: string; email: string; salt: string; hash: string; created_at: string; plan?: string };
+type SiteRow = { slug: string; user_id: string; place_id: string; name: string; html: string; created_at: string; updated_at: string };
+const toSite = (r: SiteRow): SiteRecord => ({ slug: r.slug, userId: r.user_id, placeId: r.place_id, name: r.name, html: r.html, createdAt: r.created_at, updatedAt: r.updated_at });
 type LeadRow = { id: string; data: SavedLead; status: LeadStatus; note: string; saved_at: string };
-const toUser = (r: UserRow | null): UserRecord | null => r && ({ id: r.id, name: r.name, email: r.email, salt: r.salt, hash: r.hash, createdAt: r.created_at });
+const toUser = (r: UserRow | null): UserRecord | null => r && ({ id: r.id, name: r.name, email: r.email, salt: r.salt, hash: r.hash, createdAt: r.created_at, plan: r.plan });
 function supabaseStore(sb: SupabaseClient): Store {
   const must = <T>({ data, error }: { data: T; error: { message: string } | null }) => { if (error) throw new Error(error.message); return data; };
   return {
@@ -72,6 +84,14 @@ function supabaseStore(sb: SupabaseClient): Store {
     },
     updateLead: async (userId, id, patch) => { must(await sb.from("leads").update(patch).eq("user_id", userId).eq("id", id)); },
     deleteLead: async (userId, id) => { must(await sb.from("leads").delete().eq("user_id", userId).eq("id", id)); },
+    listSites: async (userId) =>
+      (must(await sb.from("sites").select("slug,user_id,place_id,name,created_at,updated_at").eq("user_id", userId).order("updated_at", { ascending: false })) as SiteRow[])
+        .map((r) => { const { html: _h, userId: _u, ...rest } = toSite({ ...r, html: "" }); return rest; }),
+    getSite: async (slug) => { const r = must(await sb.from("sites").select("*").eq("slug", slug).maybeSingle()) as SiteRow | null; return r ? toSite(r) : null; },
+    saveSite: async (x) => {
+      must(await sb.from("sites").upsert({ slug: x.slug, user_id: x.userId, place_id: x.placeId, name: x.name, html: x.html, created_at: x.createdAt, updated_at: x.updatedAt }, { onConflict: "slug" }));
+    },
+    deleteSite: async (userId, slug) => { must(await sb.from("sites").delete().eq("user_id", userId).eq("slug", slug)); },
   };
 }
 
@@ -87,6 +107,7 @@ export function explainStoreError(err: unknown): string {
   if (!sbClient) return "Supabase nije podešen: u Vercel dodaj SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY, pa uradi Redeploy.";
   const raw = String((err as Error)?.message ?? err).slice(0, 180);
   if (m.includes("could not find the table") || m.includes("relation") && m.includes("does not exist")) return `Tabele u bazi ne postoje: u Supabase SQL Editoru pokreni supabase/schema.sql. (Baza kaže: ${raw})`;
+  if (m.includes("plan") && (m.includes("column") || m.includes("schema cache")) || m.includes("'sites'") || m.includes("public.sites")) return `Baza treba nadogradnju za planove i objavljene sajtove: u Supabase SQL Editoru pokreni supabase/migrations/002_plans_and_sites.sql. (Baza kaže: ${raw})`;
   if (m.includes("column") && m.includes("does not exist") || m.includes("schema cache")) return `Tabele postoje, ali nisu kao u supabase/schema.sql. Pokreni schema.sql ponovo. (Baza kaže: ${raw})`;
   if (m.includes("row-level security") || m.includes("permission denied")) return "Upisan je javni (anon/publishable) ključ. U SUPABASE_SERVICE_ROLE_KEY stavi service_role ili sb_secret_ ključ.";
   if (m.includes("invalid api key") || m.includes("jwt") || m.includes("unauthorized") || m.includes("invalid authentication")) return "SUPABASE_SERVICE_ROLE_KEY nije ispravan. Kopiraj ga ponovo iz Supabase → Project Settings → API Keys.";
@@ -97,8 +118,8 @@ export function explainStoreError(err: unknown): string {
 /** Read-only connectivity check used by /api/health. */
 export async function checkStore(): Promise<{ ok: boolean; detail: string }> {
   if (!sbClient) return { ok: false, detail: explainStoreError(null) };
-  for (const table of ["users", "leads"]) {
-    const { error } = await sbClient.from(table).select("*").limit(1);
+  for (const table of ["users", "leads", "sites"]) {
+    const { error } = await sbClient.from(table).select(table === "users" ? "id,plan" : "*").limit(1);
     if (error) return { ok: false, detail: explainStoreError(error) };
   }
   return { ok: true, detail: "Supabase je povezan i tabele postoje." };

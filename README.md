@@ -25,7 +25,7 @@ Bez ključa aplikacija radi u **demo režimu** sa izmišljenim primerima.
 - Generisanje sajta i prompta i čuvanje lidova traže nalog. Pretraga ne traži.
 
 ## Browser demo (jedan HTML fajl)
-`static/build.sh dist` pravi `dist/finderlead.html` koji radi bez servera, sa demo podacima. Nalog se u toj verziji čuva samo u browseru.
+`artifact/build.sh dist` pravi `dist/finderlead.html` koji radi bez servera, sa demo podacima. Nalog se u toj verziji čuva samo u browseru.
 
 ## Google Maps API ključ (prava pretraga)
 Bez ključa aplikacija radi u demo režimu sa izmišljenim primerima. Sa ključem skenira prave biznise:
@@ -74,3 +74,17 @@ Next.js 15 · Tailwind CSS 4 · lucide-react · Outfit + Inter · svetla i tamna
 
 **3. Google ključ – zaštita**
 U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli samo **Places API (New)**. Ključ se koristi samo na serveru, nikad ne ide u browser.
+
+## Planovi (Free / Pro / Ultra)
+
+| | Free | Pro $4.99 | Ultra $9.99 |
+|---|---|---|---|
+| Otključani lidovi po skenu | 3 | 20 | svi |
+| Editor sajta + preuzimanje | – | ✓ | ✓ |
+| Objavljeni sajtovi (`/s/ime-sajta`) | – | 3 | neograničeno |
+
+- Limiti su u `src/lib/plans.ts`. Zaključani lidovi se šalju bez imena, adrese i telefona (`src/lib/gate.ts`).
+- **Nadogradnja baze:** pokreni `supabase/migrations/002_plans_and_sites.sql` u Supabase SQL Editoru (dodaje kolonu `plan` i tabelu `sites`).
+- **Tvoj nalog = Ultra:** u Vercel dodaj `ADMIN_EMAILS=tvoj@email.com`.
+- **Ručna aktivacija plana:** Supabase → Table Editor → `users` → kolona `plan` → upiši `pro` ili `ultra`.
+- **Kontakt za nadogradnju (opciono):** `NEXT_PUBLIC_CONTACT_EMAIL` – prikazuje se u prozoru za nadogradnju dok online plaćanje nije povezano.

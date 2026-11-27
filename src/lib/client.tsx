@@ -2,11 +2,18 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { Business, LeadStatus, PublicUser, SavedLead } from "./types";
+import { planOf, type Plan } from "./plans";
 
 type AuthMode = "login" | "register";
 
 type Ctx = {
   user: PublicUser | null;
+  /** The signed-in person's plan (Free for visitors). */
+  plan: Plan;
+  upgradeOpen: string | null;
+  /** Opens the plans dialog; `reason` is shown at the top (e.g. "Otključaj sve lidove"). */
+  openUpgrade: (reason?: string) => void;
+  closeUpgrade: () => void;
   ready: boolean;
   leads: SavedLead[];
   authOpen: AuthMode | null;
@@ -41,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [leads, setLeads] = useState<SavedLead[]>([]);
   const [authOpen, setAuthOpen] = useState<AuthMode | null>(null);
+  const [upgradeOpen, setUpgradeOpen] = useState<string | null>(null);
   const [pending, setPending] = useState<(() => void) | null>(null);
 
   const loadLeads = useCallback(async () => {
@@ -61,6 +69,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value: Ctx = {
     user, ready, leads, authOpen,
+    plan: planOf(user?.plan),
+    upgradeOpen,
+    openUpgrade: (reason) => setUpgradeOpen(reason ?? ""),
+    closeUpgrade: () => setUpgradeOpen(null),
     openAuth: (mode = "register", then) => { setAuthOpen(mode); setPending(() => then ?? null); },
     switchAuthMode: (mode) => setAuthOpen(mode),
     closeAuth: () => { setAuthOpen(null); setPending(null); },

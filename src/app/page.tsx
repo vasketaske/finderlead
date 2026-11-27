@@ -6,7 +6,8 @@ import { AuthProvider, useAuth } from "@/lib/client";
 import { Navbar, type View } from "@/components/Navbar";
 import { AuthModal } from "@/components/AuthModal";
 import { HeroLens } from "@/components/HeroLens";
-import { ResultCard } from "@/components/ResultCard";
+import { LockedCard, ResultCard } from "@/components/ResultCard";
+import { PricingSection, UpgradeModal } from "@/components/Pricing";
 import { DetailPanel } from "@/components/DetailPanel";
 import { LeadsView } from "@/components/LeadsView";
 import { Logo, LogoMark } from "@/components/Logo";
@@ -41,6 +42,7 @@ function App() {
       </div>
       <Footer />
       <AuthModal />
+      <UpgradeModal />
     </div>
   );
 }
@@ -83,9 +85,10 @@ function SearchView() {
   const resultsRef = useRef<HTMLElement>(null);
 
   const results = useMemo(() => {
-    const list = (data?.results ?? []).filter((b) => (b.reviewCount ?? 0) >= minReviews);
+    const all = data?.results ?? [];
+    const list = all.filter((b) => !b.locked && (b.reviewCount ?? 0) >= minReviews);
     const key = (b: Business) => sort === "score" ? leadScore(b) : sort === "reviews" ? b.reviewCount ?? 0 : b.rating ?? 0;
-    return [...list].sort((a, b) => key(b) - key(a));
+    return [...[...list].sort((a, b) => key(b) - key(a)), ...all.filter((b) => b.locked)];
   }, [data, sort, minReviews]);
 
   async function scan(e?: React.FormEvent) {
@@ -179,6 +182,7 @@ function SearchView() {
 
       <HowItWorks />
       <Examples />
+      <PricingSection />
       <Faq />
 
       {selectedId && (
@@ -198,12 +202,14 @@ function Results({ data, q, results, sort, setSort, minReviews, setMinReviews, s
   data: SearchResponse; q: { category: string; city: string }; results: Business[]; sort: SortKey; setSort: (s: SortKey) => void;
   minReviews: number; setMinReviews: (n: number) => void; selectedId: string | null; setSelectedId: (id: string) => void;
 }) {
+  const { openUpgrade } = useAuth();
+  const unlock = () => openUpgrade(`Otključaj još ${data.lockedCount} ${data.lockedCount === 1 ? "lid" : "lidova"} iz ovog skena`);
   return (
     <>
       <div className="rise mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">{q.category} · {q.city}</p>
-          <h2 className="mt-1 text-4xl font-extrabold sm:text-5xl"><span className="tabular-nums">{results.length}</span> bez sajta</h2>
+          <h2 className="mt-1 text-4xl font-extrabold sm:text-5xl"><span className="tabular-nums">{data.results.length}</span> bez sajta</h2>
         </div>
         <div className="flex gap-2">
           <Stat label="skenirano" value={data.scanned} />
@@ -211,6 +217,7 @@ function Results({ data, q, results, sort, setSort, minReviews, setMinReviews, s
           <Stat label="vrući lidovi" value={data.results.filter((b) => leadScore(b) >= 70).length} tone="ink" />
         </div>
       </div>
+      {data.lockedCount > 0 && <LockBanner shown={data.results.length - data.lockedCount} total={data.results.length} plan={data.plan} />}
       {data.mode === "demo" && (
         <p className="mb-6 flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -250,7 +257,7 @@ function Results({ data, q, results, sort, setSort, minReviews, setMinReviews, s
               <ul className="space-y-3" aria-label="Biznisi bez sajta">
                 {results.map((b, i) => (
                   <li key={b.id} className="rise" style={{ animationDelay: `${Math.min(i, 10) * 55}ms` }}>
-                    <ResultCard b={b} active={b.id === selectedId} onSelect={() => setSelectedId(b.id)} />
+                    {b.locked ? <LockedCard b={b} onUnlock={() => unlock()} /> : <ResultCard b={b} active={b.id === selectedId} onSelect={() => setSelectedId(b.id)} />}
                   </li>
                 ))}
               </ul>
@@ -377,5 +384,25 @@ function Footer() {
         <p>Podaci: Google Maps Platform · © {new Date().getFullYear()} FinderLead</p>
       </div>
     </footer>
+  );
+}
+
+function LockBanner({ shown, total, plan }: { shown: number; total: number; plan: string }) {
+  const { openUpgrade } = useAuth();
+  return (
+    <div className="rise mb-6 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-2xl bg-[#0B0B0C] p-5 text-white sm:flex-row sm:items-center">
+      <div className="flex items-center gap-4">
+        <div className="relative grid size-12 shrink-0 place-items-center rounded-xl bg-white/10">
+          <span className="font-display text-lg font-extrabold">{shown}/{total}</span>
+        </div>
+        <div>
+          <p className="font-display text-lg font-bold">Vidiš {shown} od {total} biznisa bez sajta</p>
+          <p className="text-sm text-white/65">{plan === "free" ? "Free plan otključava 3 lida po skenu. Pro otključava 20, Ultra sve." : "Pro plan otključava 20 lidova po skenu. Ultra otključava sve."}</p>
+        </div>
+      </div>
+      <button onClick={() => openUpgrade(`Otključaj svih ${total} lidova`)} className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-white px-5 font-display font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_12px_36px_-10px_rgba(90,174,243,.7)]">
+        Nadogradi plan
+      </button>
+    </div>
   );
 }

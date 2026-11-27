@@ -45,6 +45,14 @@ export async function currentUser(): Promise<UserRecord | null> {
   try { return await store.userById(id); } catch { return null; }
 }
 
-export const toPublic = (u: UserRecord): PublicUser => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt });
+/** The owner's accounts (ADMIN_EMAILS, comma separated) always get Ultra. */
+export function effectivePlan(u: Pick<UserRecord, "email" | "plan"> | null): PublicUser["plan"] {
+  if (!u) return "free";
+  const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (admins.includes(u.email.toLowerCase())) return "ultra";
+  return u.plan === "pro" || u.plan === "ultra" ? u.plan : "free";
+}
+
+export const toPublic = (u: UserRecord): PublicUser => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, plan: effectivePlan(u) });
 export const newId = () => randomUUID();
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

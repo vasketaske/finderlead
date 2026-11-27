@@ -26,15 +26,59 @@ const esc = (s = "") => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;
 const star = `<svg viewBox="0 0 20 20" width="18" height="18" fill="#F59E0B" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z"/></svg>`;
 const stars = (n: number) => Array.from({ length: Math.round(n) }, () => star).join("");
 
-export function buildSite(b: BusinessDetails): string {
+export const SITE_FONTS = ["Playfair Display", "Fraunces", "Cormorant Garamond", "DM Serif Display", "Oswald", "Outfit", "Plus Jakarta Sans", "Space Grotesk"] as const;
+
+export type SiteOptions = {
+  primary: string;
+  font: string;
+  headline: string;
+  tagline: string;
+  aboutTitle: string;
+  about: string;
+  services: [string, string][];
+  show: { services: boolean; reviews: boolean; gallery: boolean; hours: boolean; contact: boolean };
+};
+
+const themeFor = (b: BusinessDetails) => {
   const hay = `${b.category} ${(b.types ?? []).join(" ")} ${b.name}`;
-  const t = THEMES.find(([re]) => re.test(hay))?.[1] ?? DEFAULT;
+  return THEMES.find(([re]) => re.test(hay))?.[1] ?? DEFAULT;
+};
+
+/** Starting values for the editor, derived from the business and its category. */
+export function defaultSiteOptions(b: BusinessDetails): SiteOptions {
+  const t = themeFor(b);
+  const tagline = b.summary ?? `${b.category} u kome se ljudi osećaju kao kod kuće.`;
+  const city = b.address.split(",").map((x) => x.trim()).filter((x) => x && !/^\d+$/.test(x) && x !== "Srbija").slice(-1)[0]?.replace(/\s*\d{5}$/, "") || "";
+  return {
+    primary: t.primary,
+    font: t.heading,
+    headline: b.name,
+    tagline,
+    aboutTitle: city ? `Vaše omiljeno mesto u gradu ${city}` : "O nama",
+    about: `${b.name} je ${b.category.toLowerCase()} na adresi ${b.address}. ${tagline} Ponosni smo na poverenje koje su nam ukazali naši gosti i klijenti — to najbolje govore njihove ocene.`,
+    services: t.services.map(([h, d]) => [h, d] as [string, string]),
+    show: { services: true, reviews: true, gallery: true, hours: true, contact: true },
+  };
+}
+
+/** Mixes a #rrggbb color toward black (amount < 0) or white (amount > 0). */
+function mix(hex: string, amount: number) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const target = amount < 0 ? 0 : 255, a = Math.abs(amount);
+  const c = [16, 8, 0].map((sh) => Math.round(((n >> sh) & 255) * (1 - a) + target * a));
+  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function buildSite(b: BusinessDetails, opts?: Partial<SiteOptions>): string {
+  const o: SiteOptions = { ...defaultSiteOptions(b), ...opts, show: { ...defaultSiteOptions(b).show, ...opts?.show } };
+  const t = { primary: o.primary, dark: mix(o.primary, -0.72), soft: mix(o.primary, 0.93), heading: o.font, services: o.services };
   const tel = b.phone?.replace(/[^\d+]/g, "");
   const mapQ = encodeURIComponent(`${b.name} ${b.address}`);
   const mapsLink = b.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
-  const city = b.address.split(",").slice(-1)[0]?.trim() || b.address;
   const top = [...b.reviews].sort((a, z) => z.rating - a.rating);
-  const tagline = b.summary ?? `${b.category} u kome se ljudi osećaju kao kod kuće.`;
+  const tagline = o.tagline;
   const hero = b.photos[0];
   const gallery = b.photos.slice(1, 7);
   const font = t.heading.replace(/ /g, "+");
@@ -50,7 +94,7 @@ export function buildSite(b: BusinessDetails): string {
 <html lang="sr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(b.name)} | ${esc(b.category)} – ${esc(city)}</title>
+<title>${esc(b.name)} | ${esc(b.category)}</title>
 <meta name="description" content="${esc(b.name)} – ${esc(tagline)} Ocena ${b.rating ?? ""}/5 na Google-u. ${esc(b.address)}">
 <meta property="og:title" content="${esc(b.name)}"><meta property="og:description" content="${esc(tagline)}">${hero ? `<meta property="og:image" content="${esc(hero)}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,45 +149,45 @@ footer{padding:36px 0;color:#6b7280;font-size:14px;text-align:center}
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#">${esc(b.name)}</a>
-<div class="links"><a href="#usluge">Usluge</a><a href="#recenzije">Recenzije</a><a href="#lokacija">Lokacija</a>
+<div class="links">${o.show.services ? `<a href="#usluge">Usluge</a>` : ""}${o.show.reviews && b.reviews.length ? `<a href="#recenzije">Recenzije</a>` : ""}${o.show.hours ? `<a href="#lokacija">Lokacija</a>` : ""}
 ${tel ? `<a class="btn btn-p" href="tel:${tel}">Pozovi</a>` : `<a class="btn btn-p" href="${esc(mapsLink)}">Mapa</a>`}</div></div></nav>
 
 <header class="hero"><div class="wrap">
 ${b.rating ? `<span class="pill">${stars(b.rating)} <strong>${b.rating}</strong> · ${b.reviewCount} recenzija na Google-u</span>` : ""}
-<h1>${esc(b.name)}</h1>
+<h1>${esc(o.headline)}</h1>
 <p>${esc(tagline)}</p>
 <div class="cta">${tel ? `<a class="btn btn-p" href="tel:${tel}">Pozovi ${esc(b.phone)}</a>` : ""}<a class="btn btn-o" href="${esc(mapsLink)}" target="_blank" rel="noopener">Kako do nas</a></div>
 </div></header>
 
 <section><div class="wrap about">
-<div class="reveal"><span class="eyebrow">O nama</span><h2>Vaše omiljeno mesto u gradu ${esc(city)}</h2>
-<p>${esc(b.name)} je ${esc(b.category.toLowerCase())} na adresi ${esc(b.address)}. ${esc(tagline)} Ponosni smo na poverenje koje su nam ukazali naši gosti i klijenti — to najbolje govore njihove ocene.</p>
+<div class="reveal"><span class="eyebrow">O nama</span><h2>${esc(o.aboutTitle)}</h2>
+<p>${esc(o.about)}</p>
 <div class="stat">${b.rating ? `<div><b>${b.rating}</b>prosečna ocena</div>` : ""}${b.reviewCount ? `<div><b>${b.reviewCount}+</b>recenzija</div>` : ""}</div>
 ${b.amenities?.length ? `<div class="chips">${b.amenities.map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</div>` : ""}
 </div><div class="ph reveal" role="img" aria-label="${esc(b.name)}"></div></div></section>
 
-<section id="usluge" class="soft"><div class="wrap"><span class="eyebrow">Ponuda</span><h2>Šta nudimo</h2>
-<div class="grid">${t.services.map(([h, d]) => `<div class="card reveal"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><h3>${h}</h3><p>${d}</p></div>`).join("")}</div>
-</div></section>
+${o.show.services ? `<section id="usluge" class="soft"><div class="wrap"><span class="eyebrow">Ponuda</span><h2>Šta nudimo</h2>
+<div class="grid">${t.services.map(([h, d]) => `<div class="card reveal"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><h3>${esc(h)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
+</div></section>` : ""}
 
-${top.length ? `<section id="recenzije"><div class="wrap"><span class="eyebrow">Recenzije</span><h2>Šta kažu naši gosti</h2>
+${o.show.reviews && top.length ? `<section id="recenzije"><div class="wrap"><span class="eyebrow">Recenzije</span><h2>Šta kažu naši gosti</h2>
 <div class="grid">${top.slice(0, 6).map((r) => `<figure class="card rev reveal"><div>${stars(r.rating)}</div><p>“${esc(r.text.length > 320 ? r.text.slice(0, 317) + "…" : r.text)}”</p><figcaption><span class="who">${esc(r.author)}</span> <span class="when">· ${esc(r.time)}</span></figcaption></figure>`).join("")}</div>
 </div></section>` : ""}
 
-${gallery.length ? `<section class="soft"><div class="wrap"><span class="eyebrow">Galerija</span><h2>Pogledajte nas</h2>
+${o.show.gallery && gallery.length ? `<section class="soft"><div class="wrap"><span class="eyebrow">Galerija</span><h2>Pogledajte nas</h2>
 <div class="gal">${gallery.map((p, i) => `<img src="${esc(p)}" alt="${esc(b.name)} – fotografija ${i + 1}" loading="lazy">`).join("")}</div></div></section>` : ""}
 
-<section id="lokacija"><div class="wrap visit">
+${o.show.hours ? `<section id="lokacija"><div class="wrap visit">
 <div class="reveal"><span class="eyebrow">Posetite nas</span><h2>Radno vreme</h2>
 ${b.hours?.length ? `<table>${b.hours.map((h) => { const [d, ...rest] = h.split(":"); return `<tr><td>${esc(d)}</td><td>${esc(rest.join(":").trim())}</td></tr>`; }).join("")}</table>` : "<p>Pozovite nas za informacije o radnom vremenu.</p>"}
 <p style="margin-top:20px"><strong>Adresa:</strong> ${esc(b.address)}</p></div>
 <iframe class="reveal" title="Mapa – ${esc(b.name)}" loading="lazy" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe>
-</div></section>
+</div></section>` : ""}
 
-<section style="padding-top:0"><div class="wrap"><div class="contact reveal">
+${o.show.contact ? `<section style="padding-top:0"><div class="wrap"><div class="contact reveal">
 <h2>Vidimo se uskoro!</h2><p>Pozovite nas ili svratite — rado ćemo vam pomoći.</p>
 <div class="cta" style="justify-content:center">${tel ? `<a class="btn btn-p" href="tel:${tel}">Pozovi ${esc(b.phone)}</a>` : ""}<a class="btn btn-o" href="${esc(mapsLink)}" target="_blank" rel="noopener">Otvori u Google Maps</a></div>
-</div></div></section>
+</div></div></section>` : ""}
 
 <footer>© ${new Date().getFullYear()} ${esc(b.name)} · ${esc(b.address)}</footer>
 ${tel ? `<div class="float"><a class="btn btn-p" style="width:100%;justify-content:center" href="tel:${tel}">Pozovi odmah</a></div>` : ""}

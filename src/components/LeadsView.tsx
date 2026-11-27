@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BookmarkPlus, ExternalLink, Lock, Phone, Radar, Trash2 } from "lucide-react";
 import { InitialsTile, ScoreRing } from "./ui";
+import { PublishedSites } from "./PublishedSites";
 import { useAuth } from "@/lib/client";
 import { LEAD_STATUSES, leadScore, type LeadStatus } from "@/lib/types";
 
@@ -45,6 +46,8 @@ export function LeadsView({ onSearch }: { onSearch: () => void }) {
         </div>
         <button onClick={onSearch} className="btn-primary inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-5 font-semibold"><Radar className="size-4" aria-hidden /> Nova pretraga</button>
       </div>
+
+      <PublishedSites />
 
       {/* pipeline summary */}
       <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">

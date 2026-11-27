@@ -13,12 +13,13 @@ const ITEMS: Item[] = [
   { id: "pretraga", label: "Pretraga", section: "pretraga", view: "search" },
   { id: "kako-radi", label: "Kako radi", section: "kako-radi", view: "search" },
   { id: "primeri", label: "Primeri", section: "primeri", view: "search" },
+  { id: "cene", label: "Cene", section: "cene", view: "search" },
   { id: "pitanja", label: "Pitanja", section: "pitanja", view: "search" },
   { id: "lidovi", label: "Moji lidovi", view: "leads" },
 ];
 
 export function Navbar({ view, setView }: { view: View; setView: (v: View) => void }) {
-  const { user, ready, leads, openAuth, logout } = useAuth();
+  const { user, ready, leads, openAuth, logout, plan, openUpgrade } = useAuth();
   const { theme, toggle } = useTheme();
   const [section, setSection] = useState("pretraga");
   const [menu, setMenu] = useState(false);
@@ -111,7 +112,7 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
             <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? "Uključi svetlu temu" : "Uključi tamnu temu"} title={theme === "dark" ? "Svetla tema" : "Tamna tema"}>
               <span className="grid size-10 place-items-center text-fg">{theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</span>
             </button>
-            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu name={user.name} email={user.email} onLogout={logout} onLeads={() => go(ITEMS[4])} /> : (
+            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu name={user.name} email={user.email} planName={plan.name} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} onLogout={logout} onLeads={() => go(ITEMS[ITEMS.length - 1])} /> : (
               <>
                 <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">Prijava</button>
                 <button onClick={() => openAuth("register")} className="ring-btn cursor-pointer">
@@ -143,7 +144,7 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
   );
 }
 
-function UserMenu({ name, email, onLogout, onLeads }: { name: string; email: string; onLogout: () => void; onLeads: () => void }) {
+function UserMenu({ name, email, planName, onUpgrade, onLogout, onLeads }: { name: string; email: string; planName: string; onUpgrade?: () => void; onLogout: () => void; onLeads: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -168,6 +169,10 @@ function UserMenu({ name, email, onLogout, onLeads }: { name: string; email: str
           <div className="border-b border-border p-4">
             <p className="truncate font-bold">{name}</p>
             <p className="truncate text-sm text-muted-fg">{email}</p>
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-muted px-3 py-2">
+              <span className="text-sm">Plan: <b>{planName}</b></span>
+              {onUpgrade && <button onClick={() => { onUpgrade(); setOpen(false); }} className="cursor-pointer text-sm font-bold text-primary hover:underline">Nadogradi</button>}
+            </div>
           </div>
           <div className="p-1.5">
             <MenuItem icon={BookmarkCheck} onClick={() => { onLeads(); setOpen(false); }}>Moji lidovi</MenuItem>

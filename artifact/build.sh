@@ -3,8 +3,8 @@
 set -e
 OUT=${1:-dist}; mkdir -p "$OUT"
 cd "$(dirname "$0")/.."
-npx esbuild static/entry.tsx --bundle --minify --format=iife --charset=ascii --jsx=automatic --alias:next/link=./static/link-shim.tsx --define:process.env.NODE_ENV='"production"' --outfile="$OUT/app.js" --log-level=warning
-npx @tailwindcss/cli -i static/styles.css -o "$OUT/app.css" --minify 2>/dev/null
+npx esbuild artifact/entry.tsx --bundle --minify --format=iife --charset=ascii --jsx=automatic --alias:next/link=./artifact/link-shim.tsx --define:process.env.NODE_ENV='"production"' --outfile="$OUT/app.js" --log-level=warning
+npx @tailwindcss/cli -i artifact/styles.css -o "$OUT/app.css" --minify 2>/dev/null
 python3 - "$OUT" <<'PY'
 import sys
 o=sys.argv[1]

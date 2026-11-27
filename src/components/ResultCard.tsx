@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, MapPin, Phone } from "lucide-react";
+import { Bookmark, BookmarkCheck, Lock, MapPin, Phone } from "lucide-react";
 import { InitialsTile, ScoreRing, Stars } from "./ui";
 import { leadScore, type Business } from "@/lib/types";
 import { useAuth } from "@/lib/client";
@@ -41,5 +41,30 @@ export function ResultCard({ b, active, onSelect }: { b: Business; active: boole
         {saved ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
       </button>
     </div>
+  );
+}
+
+/** A lead hidden by the plan limit. The server sends only category and rating, so nothing real is behind the blur. */
+export function LockedCard({ b, onUnlock }: { b: Business; onUnlock: () => void }) {
+  return (
+    <button onClick={onUnlock} className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card text-left shadow-soft transition hover:-translate-y-0.5 hover:border-fg/25">
+      <div aria-hidden className="pointer-events-none flex items-start gap-3.5 p-4 pr-16 blur-[5px] select-none">
+        <span className="size-[46px] shrink-0 rounded-xl bg-muted" />
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-bold">Skriveni biznis {b.category}</p>
+          <p className="text-sm text-muted-fg">{b.category}</p>
+          <div className="mt-2 flex items-center gap-2 text-sm"><Stars value={b.rating ?? 5} size={13} /><b>{b.rating ?? "–"}</b><span className="text-muted-fg">({b.reviewCount ?? 0})</span></div>
+          <p className="mt-2 text-[13px] text-muted-fg">Ulica i broj, grad · +381 6x xxx xxxx</p>
+        </div>
+      </div>
+      <div className="absolute inset-0 flex items-center justify-between gap-3 bg-gradient-to-r from-card/30 via-card/70 to-card/95 px-4">
+        <span className="hidden items-center gap-2 text-sm font-semibold text-muted-fg sm:inline-flex">
+          <span className="inline-flex"><Stars value={b.rating ?? 0} size={12} /></span>{b.rating ?? "–"} · {b.reviewCount ?? 0} recenzija
+        </span>
+        <span className="ml-auto inline-flex h-10 items-center gap-2 rounded-xl bg-fg px-4 text-sm font-bold text-bg transition group-hover:shadow-[var(--glow)]">
+          <Lock className="size-4" aria-hidden /> Otključaj u Pro
+        </span>
+      </div>
+    </button>
   );
 }

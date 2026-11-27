@@ -18,6 +18,8 @@ export type Business = {
   lng?: number;
   priceLevel?: string;
   openNow?: boolean;
+  /** Set on results hidden by the plan limit: only category and rating are sent. */
+  locked?: boolean;
 };
 
 export type BusinessDetails = Business & {
@@ -33,6 +35,9 @@ export type SearchResponse = {
   mode: "live" | "demo";
   scanned: number;
   results: Business[];
+  /** How many results are hidden by the plan limit (sent as locked teasers). */
+  lockedCount: number;
+  plan: "free" | "pro" | "ultra";
   error?: string;
 };
 
@@ -46,7 +51,9 @@ export function leadScore(b: Business): number {
   return Math.round((volume * 0.55 + quality * 0.45) * phone * 100);
 }
 
-export type PublicUser = { id: string; name: string; email: string; createdAt: string };
+export type PublicUser = { id: string; name: string; email: string; createdAt: string; plan: "free" | "pro" | "ultra" };
+
+export type PublishedSite = { slug: string; placeId: string; name: string; createdAt: string; updatedAt: string };
 
 export const LEAD_STATUSES = [
   { id: "new", label: "Novo" },
