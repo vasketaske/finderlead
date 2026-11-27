@@ -6,23 +6,35 @@ import { Check, Crown, Sparkles, X, Zap } from "lucide-react";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "@/lib/client";
 import { t, getLang } from "@/lib/i18n";
+import { openPaddleCheckout } from "@/lib/paddle";
+import { PromoToggle } from "./Promo";
 
 const ICON = { free: Zap, pro: Sparkles, ultra: Crown } as const;
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 /** Three plan cards. Used on the landing page and in the upgrade dialog. */
 export function PlanCards({ compact = false }: { compact?: boolean }) {
-  const { user, plan, openAuth, openUpgrade } = useAuth();
+  const { user, plan, openAuth, openUpgrade, closeUpgrade, refreshUser } = useAuth();
 
   const [busy, setBusy] = useState<PlanId | null>(null);
 
-  /** Sends the person to Lemon Squeezy checkout; falls back to manual activation while payments are off. */
+  // After Paddle confirms a payment, the webhook switches the plan within seconds: re-read it a few times.
+  useEffect(() => {
+    const onPaid = () => { closeUpgrade(); [2000, 5000, 10000, 20000].forEach((ms) => setTimeout(refreshUser, ms)); };
+    window.addEventListener("finderlead:paid", onPaid);
+    return () => window.removeEventListener("finderlead:paid", onPaid);
+  }, [closeUpgrade, refreshUser]);
+
+  /** Opens Paddle checkout; falls back to manual activation while payments are off. */
   async function checkout(id: PlanId) {
     setBusy(id);
     try {
       const r = await fetch(`/api/billing/checkout?plan=${id}`);
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) { window.location.href = j.url; return; }
+      if (r.ok && j.paddle) {
+        try { await openPaddleCheckout(j.paddle, { lang: getLang(), dark: (document.documentElement.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" }); return; }
+        catch { /* script blocked: fall through to manual activation */ }
+      }
       openUpgrade(t("Izabrao si {plan}", { plan: PLANS[id].name }));
     } finally { setBusy(null); }
   }
@@ -85,6 +97,7 @@ export function PricingSection() {
           <p className="mt-3 text-muted-fg" data-reveal>{t("Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.")}</p>
         </div>
         <div className="mt-12"><PlanCards /></div>
+        <PromoToggle />
       </div>
     </section>
   );
@@ -115,6 +128,7 @@ export function UpgradeModal() {
           </div>
         )}
         <div className="mt-7"><PlanCards compact /></div>
+        {plan.id !== "ultra" && <PromoToggle />}
       </div>
     </div>,
     document.body,

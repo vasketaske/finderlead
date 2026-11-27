@@ -1,40 +1,39 @@
 import { NextResponse } from "next/server";
-import { createHmac, timingSafeEqual } from "crypto";
 import { store } from "@/lib/store";
-import { planForVariant } from "@/lib/billing";
+import { planForPrice, verifyPaddleSignature } from "@/lib/billing";
 
 /**
- * Lemon Squeezy webhook. Verifies the X-Signature HMAC, then keeps users.plan in sync with the
- * subscription. The user is identified by checkout[custom][user_id], set by /api/billing/checkout.
+ * Paddle webhook (subscription.* events). Verifies Paddle-Signature, then keeps users.plan in sync
+ * with the subscription. The user is identified by custom_data.user_id, set when checkout opens.
  */
 export async function POST(req: Request) {
-  const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
+  const secret = process.env.PADDLE_WEBHOOK_SECRET?.trim();
   if (!secret) return NextResponse.json({ error: "Webhook secret nije podešen." }, { status: 501 });
   const raw = await req.text();
-  const sig = Buffer.from(req.headers.get("x-signature") ?? "", "hex");
-  const expected = createHmac("sha256", secret).update(raw).digest();
-  if (sig.length !== expected.length || !timingSafeEqual(sig, expected)) return NextResponse.json({ error: "Neispravan potpis." }, { status: 401 });
+  if (!verifyPaddleSignature(raw, req.headers.get("paddle-signature"), secret)) return NextResponse.json({ error: "Neispravan potpis." }, { status: 401 });
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const body: any = JSON.parse(raw);
-  const event: string = body?.meta?.event_name ?? "";
-  const userId: string | undefined = body?.meta?.custom_data?.user_id;
-  const a: any = body?.data?.attributes ?? {};
-  if (!event.startsWith("subscription_") || !userId) return NextResponse.json({ ok: true, ignored: event });
+  const event: string = body?.event_type ?? "";
+  const d: any = body?.data ?? {};
+  const userId: string | undefined = d?.custom_data?.user_id;
+  if (!event.startsWith("subscription.") || !userId) return NextResponse.json({ ok: true, ignored: event });
 
-  const user = await store.userById(userId);
+  const user = await store.userById(String(userId));
   if (!user) return NextResponse.json({ ok: true, ignored: "unknown user" });
 
-  const plan = planForVariant(a.variant_id, [a.variant_name, a.product_name]);
-  const portal: string | null = a.urls?.customer_portal ?? null;
-  const status: string = a.status ?? "";
+  const item: any = d.items?.[0] ?? {};
+  const plan = planForPrice(item.price?.id, [item.price?.name, item.price?.description, item.product?.name]);
+  const status: string = d.status ?? "";
+  const ids = { billingSubscriptionId: String(d.id ?? ""), billingCustomerId: d.customer_id ? String(d.customer_id) : null };
 
-  if (event === "subscription_expired" || status === "expired" || status === "unpaid") {
-    await store.updateUser(user.id, { plan: "free", planExpiresAt: null, planSource: null, billingPortalUrl: portal });
+  if (status === "canceled" || status === "paused") {
+    // Paddle sends this once the paid period is over.
+    await store.updateUser(user.id, { plan: "free", planExpiresAt: null, planSource: null, ...ids });
   } else if (plan) {
-    // "cancelled" keeps access until ends_at; active/on_trial/past_due keep it open-ended.
-    const ends = status === "cancelled" ? (a.ends_at ?? null) : null;
-    await store.updateUser(user.id, { plan, planExpiresAt: ends, planSource: "billing", billingSubscriptionId: String(body?.data?.id ?? ""), billingPortalUrl: portal });
+    // A scheduled cancel keeps access until the end of the paid period; otherwise it renews.
+    const cancelAt = d.scheduled_change?.action === "cancel" ? (d.scheduled_change.effective_at ?? d.current_billing_period?.ends_at ?? null) : null;
+    await store.updateUser(user.id, { plan, planExpiresAt: cancelAt, planSource: "billing", ...ids });
   }
   return NextResponse.json({ ok: true });
 }

@@ -7,6 +7,7 @@ import { useAuth, initials } from "@/lib/client";
 import { PLANS, type PlanId } from "@/lib/plans";
 import type { AdminUser, Gift } from "@/lib/types";
 import { LeadsView } from "./LeadsView";
+import { PromoManager } from "./Promo";
 import { getLang, t } from "@/lib/i18n";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "en" ? "en-GB" : "sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).replace(/\.$/, "");
@@ -77,6 +78,7 @@ export function DashboardView({ onSearch }: { onSearch: () => void }) {
             <p className="mt-2 flex items-center gap-3 font-display text-4xl font-extrabold"><span className="grid size-11 place-items-center rounded-xl bg-white text-black"><PlanIcon className="size-6" aria-hidden /></span>{plan.name}</p>
             <p className="mt-3 text-sm text-white/70">
               {staff ? t("Dev nalog: sve je otključano, bez ograničenja.")
+                : user.planExpiresAt && user.planSource === "promo" ? t("Probni period važi do {date}.", { date: new Date(user.planExpiresAt).toLocaleString(getLang() === "en" ? "en-GB" : "sr-Latn-RS", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
                 : user.planExpiresAt ? t(user.planSource === "gift" ? "Poklon važi do {date}." : "Pretplata važi do {date}.", { date: fmtDate(user.planExpiresAt) })
                 : plan.id === "free" ? t("3 otključana lida po skenu. Nadogradi za sve lidove i sajtove.")
                 : user.planSource === "gift" ? t("Poklon bez roka trajanja.") : t("Aktivan plan.")}
@@ -165,6 +167,8 @@ export function AdminView() {
 
       <SetupStatus />
 
+      <PromoManager />
+
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stagger>
         {[[t("Ukupno korisnika"), total, Users], ["Pro / Ultra", paid, Crown], [t("Sa poklonom"), gifted, GiftIcon], [t("Skeniranja ukupno"), scans, Radar]].map(([label, value, Icon]) => {
           const I = Icon as typeof Users;
@@ -206,7 +210,7 @@ export function AdminView() {
                   </div>
                 </div>
                 <div className="text-sm">
-                  <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={u.plan} />{u.planSource === "gift" && <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><GiftIcon className="size-3.5" />{t("poklon")}</span>}</div>
+                  <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={u.plan} />{u.planSource === "promo" && u.plan !== "free" && <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">{t("probni period")}</span>}{u.planSource === "gift" && <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><GiftIcon className="size-3.5" />{t("poklon")}</span>}</div>
                   <p className="mt-1 text-xs text-muted-fg">{u.planExpiresAt ? t("do {date}", { date: fmtDate(u.planExpiresAt) }) : u.plan === "free" ? t("od {date}", { date: fmtDate(u.createdAt) }) : t("bez roka")} · {t("{s} sken. · {l} lid. · {w} saj.", { s: u.scans, l: u.leads, w: u.sites })}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -287,7 +291,7 @@ function GiftDialog({ u, onClose, onDone }: { u: AdminUser; onClose: () => void;
         </div>
 
         <label className="mt-5 block">
-          <span className="mb-2 block text-sm font-semibold">Poruka (opciono)</span>
+          <span className="mb-2 block text-sm font-semibold">{t("Poruka (opciono)")}</span>
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} rows={3} placeholder={t("Npr. Hvala što testiraš FinderLead!")} className="w-full rounded-xl border border-border bg-bg px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-[var(--ring)]" />
         </label>
 
@@ -298,7 +302,7 @@ function GiftDialog({ u, onClose, onDone }: { u: AdminUser; onClose: () => void;
 
         {err && <p role="alert" className="mt-4 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{err}</p>}
         <button onClick={send} disabled={busy} className="btn-primary mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl font-display font-bold disabled:cursor-wait">
-          {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <GiftIcon className="size-5" aria-hidden />} Pošalji poklon
+          {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <GiftIcon className="size-5" aria-hidden />} {t("Pošalji poklon")}
         </button>
       </div>
     </div>,
@@ -307,7 +311,7 @@ function GiftDialog({ u, onClose, onDone }: { u: AdminUser; onClose: () => void;
 }
 
 type Status = {
-  billing: { checkoutPro: boolean; checkoutUltra: boolean; variantPro: boolean; variantUltra: boolean; webhookSecret: boolean; webhookUrl: string };
+  billing: { clientToken: boolean; apiKey: boolean; pricePro: boolean; priceUltra: boolean; webhookSecret: boolean; webhookUrl: string; sandbox: boolean };
   services: { googleMaps: boolean; authSecret: boolean; storage: string; claude: boolean };
   database: { ok: boolean; detail: string };
 };
@@ -319,7 +323,7 @@ function SetupStatus() {
   useEffect(() => { fetch("/api/admin/status").then((r) => r.json()).then((j) => j.billing && setSt(j)).catch(() => {}); }, []);
   if (!st) return <div className="h-40 animate-pulse rounded-3xl bg-card" />;
   const b = st.billing;
-  const billingOn = b.checkoutPro && b.checkoutUltra && b.webhookSecret;
+  const billingOn = b.clientToken && b.pricePro && b.priceUltra && b.webhookSecret;
   const Row = ({ ok, label, hint }: { ok: boolean; label: string; hint?: string }) => (
     <li className="flex items-start gap-3 py-2">
       <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-black ${ok ? "bg-success text-white" : "bg-danger-soft text-danger"}`}>{ok ? "✓" : "!"}</span>
@@ -330,16 +334,17 @@ function SetupStatus() {
     <div className="grid gap-4 lg:grid-cols-2">
       <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-extrabold">Naplata (Lemon Squeezy)</h2>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${billingOn ? "bg-success-soft text-success" : "bg-muted text-muted-fg"}`}>{billingOn ? t("Uključena") : t("Nije podešena")}</span>
+          <h2 className="font-display text-xl font-extrabold">{t("Naplata (Paddle)")}</h2>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${billingOn ? (b.sandbox ? "bg-amber-500/15 text-amber-600" : "bg-success-soft text-success") : "bg-muted text-muted-fg"}`}>{billingOn ? (b.sandbox ? t("Test režim (sandbox)") : t("Uključena")) : t("Nije podešena")}</span>
         </div>
         <ul className="mt-3 divide-y divide-border">
-          <Row ok={b.checkoutPro && b.checkoutUltra} label="Checkout linkovi (Pro i Ultra)" hint="LEMONSQUEEZY_CHECKOUT_PRO i _ULTRA u Vercel" />
-          <Row ok={true} label={b.variantPro && b.variantUltra ? t("Variant ID-jevi") : t("Plan se prepoznaje po imenu proizvoda (Pro / Ultra)")} />
-          <Row ok={b.webhookSecret} label="Webhook tajna" hint="LEMONSQUEEZY_WEBHOOK_SECRET" />
+          <Row ok={b.clientToken} label="Client-side token" hint="PADDLE_CLIENT_TOKEN u Vercel (Paddle → Developer tools → Authentication)" />
+          <Row ok={b.pricePro && b.priceUltra} label="Price ID-jevi (Pro i Ultra)" hint="PADDLE_PRICE_PRO i PADDLE_PRICE_ULTRA (pri_…)" />
+          <Row ok={b.webhookSecret} label="Webhook tajna" hint="PADDLE_WEBHOOK_SECRET" />
+          <Row ok={b.apiKey} label="API ključ (portal za otkazivanje)" hint="PADDLE_API_KEY" />
         </ul>
         <div className="mt-3 rounded-2xl bg-bg p-3">
-          <p className="text-xs font-semibold text-muted-fg">{t("Webhook adresa za Lemon Squeezy")}</p>
+          <p className="text-xs font-semibold text-muted-fg">{t("Webhook adresa za Paddle")}</p>
           <div className="mt-1 flex items-center gap-2">
             <code className="min-w-0 flex-1 truncate font-mono text-xs">{b.webhookUrl}</code>
             <button onClick={() => navigator.clipboard.writeText(b.webhookUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {})} className="h-8 cursor-pointer rounded-lg border border-border px-2.5 text-xs font-semibold hover:bg-muted">{copied ? t("Kopirano") : t("Kopiraj")}</button>

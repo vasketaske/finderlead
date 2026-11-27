@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser, isStaff } from "@/lib/auth";
 import { checkStore, storeKind } from "@/lib/store";
+import { isSandbox } from "@/lib/billing";
 
 /** Setup status for the Dev panel: which payment and service settings are present. Never returns values. */
 export async function GET(req: Request) {
@@ -10,9 +11,9 @@ export async function GET(req: Request) {
   const origin = new URL(req.url).origin;
   return NextResponse.json({
     billing: {
-      checkoutPro: has("LEMONSQUEEZY_CHECKOUT_PRO"), checkoutUltra: has("LEMONSQUEEZY_CHECKOUT_ULTRA"),
-      variantPro: has("LEMONSQUEEZY_VARIANT_PRO"), variantUltra: has("LEMONSQUEEZY_VARIANT_ULTRA"),
-      webhookSecret: has("LEMONSQUEEZY_WEBHOOK_SECRET"), webhookUrl: `${origin}/api/billing/webhook`,
+      clientToken: has("PADDLE_CLIENT_TOKEN"), apiKey: has("PADDLE_API_KEY"),
+      pricePro: has("PADDLE_PRICE_PRO"), priceUltra: has("PADDLE_PRICE_ULTRA"),
+      webhookSecret: has("PADDLE_WEBHOOK_SECRET"), webhookUrl: `${origin}/api/billing/webhook`, sandbox: isSandbox(),
     },
     services: { googleMaps: has("GOOGLE_MAPS_API_KEY"), authSecret: has("AUTH_SECRET"), storage: storeKind, claude: has("ANTHROPIC_API_KEY") },
     database: await checkStore().catch((e) => ({ ok: false, detail: String(e) })),

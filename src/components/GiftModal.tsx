@@ -82,6 +82,13 @@ export function GiftModal() {
     fetch("/api/gifts").then((r) => r.json()).then((j) => setGift(((j.gifts as Gift[]) ?? []).find((g) => !g.seenAt) ?? null)).catch(() => {});
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A redeemed promo code creates a gift; look again when told to.
+  useEffect(() => {
+    const check = () => fetch("/api/gifts").then((r) => r.json()).then((j) => setGift(((j.gifts as Gift[]) ?? []).find((g) => !g.seenAt) ?? null)).catch(() => {});
+    window.addEventListener("finderlead:gifts", check);
+    return () => window.removeEventListener("finderlead:gifts", check);
+  }, []);
+
   // entrance + idle float
   useEffect(() => {
     if (!gift || stage !== "closed" || !box.current || reduced()) return;
@@ -203,7 +210,7 @@ export function GiftModal() {
             <p data-gift-item className="mt-6 text-sm font-bold tracking-[.18em] text-[#5AAEF3] uppercase">{t("Dobio si")}</p>
             <h2 data-gift-item className="shimmer-text mt-1 font-display text-6xl leading-none font-extrabold sm:text-7xl">{plan.name}</h2>
             <p data-gift-item className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-base font-semibold ring-1 ring-white/15">
-              {gift.days === null ? <>{t("zauvek · bez roka trajanja")}</> : <><span className="tabular-nums">{daysShown}</span> {gift.days % 30 === 0 || gift.days % 365 === 0 ? t("dana ({d})", { d: durationWords(gift.days) }) : t("dana")}</>}
+              {gift.days === null ? <>{t("zauvek · bez roka trajanja")}</> : gift.days === 1 ? <>{t("24 sata · besplatno")}</> : <><span className="tabular-nums">{daysShown}</span> {gift.days % 30 === 0 || gift.days % 365 === 0 ? t("dana ({d})", { d: durationWords(gift.days) }) : t("dana")}</>}
             </p>
 
             {gift.message ? (

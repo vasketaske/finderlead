@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PromoRedeem } from "./Promo";
 import { Check, CreditCard, Crown, ExternalLink, Eye, EyeOff, Gift as GiftIcon, KeyRound, Loader2, Monitor, Moon, Palette, Sparkles, Sun, UserRound, Zap } from "lucide-react";
 import gsap from "gsap";
 import { initials, useAuth } from "@/lib/client";
@@ -182,7 +183,7 @@ function PlanTab() {
           <div>
             <p className="font-display text-4xl font-extrabold">{plan.name} <span className="text-lg font-semibold text-muted-fg">{t("{price}/mes", { price: plan.price })}</span></p>
             <p className="mt-1 text-sm text-muted-fg">
-              {staff ? t("Dev nalog: sve je otključano bez ograničenja.") : user!.planExpiresAt ? t(user!.planSource === "gift" ? "Poklon važi do {date}." : "Pretplata važi do {date}.", { date: fmtDate(user!.planExpiresAt) }) : plan.id === "free" ? t("Besplatni plan.") : user!.planSource === "billing" ? t("Pretplata se obnavlja svakog meseca.") : t("Plan bez roka trajanja.")}
+              {staff ? t("Dev nalog: sve je otključano bez ograničenja.") : user!.planExpiresAt && user!.planSource === "promo" ? t("Probni period važi do {date}.", { date: new Date(user!.planExpiresAt).toLocaleString(getLang() === "en" ? "en-GB" : "sr-Latn-RS", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) }) : user!.planExpiresAt ? t(user!.planSource === "gift" ? "Poklon važi do {date}." : "Pretplata važi do {date}.", { date: fmtDate(user!.planExpiresAt) }) : plan.id === "free" ? t("Besplatni plan.") : user!.planSource === "billing" ? t("Pretplata se obnavlja svakog meseca.") : t("Plan bez roka trajanja.")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -194,6 +195,11 @@ function PlanTab() {
           {rows.map(([k, v]) => <div key={k} className="rounded-2xl bg-bg p-4"><dt className="text-xs font-semibold text-muted-fg">{k}</dt><dd className="mt-1 font-display text-lg font-bold">{v}</dd></div>)}
         </dl>
       </Card>
+      {!staff && plan.id !== "ultra" && (
+        <Card title={t("Promo kod")} desc="Imaš kod za besplatni probni period? Upiši ga ovde.">
+          <div className="max-w-md"><PromoRedeem /></div>
+        </Card>
+      )}
       <Card title={t("Pokloni")} desc="Članarine koje si dobio na poklon.">
         {gifts.length === 0 ? <p className="text-sm text-muted-fg">{t("Još nema poklona.")}</p> : (
           <ul className="divide-y divide-border">

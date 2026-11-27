@@ -57,9 +57,9 @@ export type PublicUser = {
   role: "user" | "admin" | "dev";
   /** When a gifted/paid plan ends (null = no end date). */
   planExpiresAt: string | null;
-  planSource: "gift" | "billing" | "manual" | null;
+  planSource: "gift" | "billing" | "manual" | "promo" | null;
   scans: number;
-  /** True when a billing portal link exists (paid through Lemon Squeezy). */
+  /** True when a billing portal link exists (paid through Paddle). */
   billingPortal: boolean;
 };
 

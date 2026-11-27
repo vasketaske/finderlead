@@ -94,20 +94,26 @@ U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli sam
 - **Pokloni:** Admin → Korisnici → **Pokloni** → plan, trajanje i poruka. Korisnik pri sledećem otvaranju sajta dobija prozor sa poklonom (od koga je, koji plan i koliko traje). Kad poklon istekne, plan se vraća na Free.
 - **Nadogradnja baze:** pokreni `supabase/migrations/003_roles_gifts_billing.sql`. Ona i nalogu `VaskeDev` daje ulogu Dev.
 
-## Naplata (Lemon Squeezy)
-Bez mesečne pretplate: Lemon Squeezy uzima procenat po prodaji i kao „merchant of record“ sam rešava PDV za kupce iz celog sveta.
-1. Napravi nalog na lemonsqueezy.com i prodavnicu.
-2. Napravi proizvod **FinderLead** sa dve mesečne pretplate: **Pro $4.99** i **Ultra $9.99**.
-3. Za svaku varijantu kopiraj **Share link** (checkout URL) i **Variant ID**.
-4. Settings → Webhooks → dodaj `https://TVOJ-DOMEN/api/billing/webhook`, izaberi sve `subscription_*` događaje i upiši tajnu (signing secret).
-5. U Vercel dodaj:
+## Naplata (Paddle)
+Paddle je „merchant of record“: naplaćuje kupcu, sam rešava PDV za kupce iz celog sveta i isplaćuje tebi (Srbija je podržana). Nema mesečne pretplate, uzima procenat po prodaji.
+1. Napravi nalog na paddle.com (za probu prvo sandbox-vendors.paddle.com: isto, ali sa test karticama).
+2. **Catalog → Products:** proizvod **FinderLead Pro** sa mesečnom cenom **$4.99** i **FinderLead Ultra** sa **$9.99**. Kopiraj **Price ID** (`pri_…`) obe cene.
+3. **Checkout → Checkout settings:** za *Default payment link* upiši adresu sajta (npr. `https://finderlead.vercel.app`). Domen mora biti odobren u **Checkout → Website approval**.
+4. **Developer tools → Authentication:** napravi **Client-side token** (`live_…` ili `test_…`) i **API key** (`pdl_…`).
+5. **Developer tools → Notifications → New destination:** URL `https://TVOJ-DOMEN/api/billing/webhook`, izaberi sve `subscription.*` događaje, sačuvaj i kopiraj **Secret key**.
+6. U Vercel dodaj pa uradi Redeploy:
 
 | Ime | Vrednost |
 |---|---|
-| `LEMONSQUEEZY_CHECKOUT_PRO` | checkout link za Pro |
-| `LEMONSQUEEZY_CHECKOUT_ULTRA` | checkout link za Ultra |
-| `LEMONSQUEEZY_VARIANT_PRO` | Variant ID za Pro |
-| `LEMONSQUEEZY_VARIANT_ULTRA` | Variant ID za Ultra |
-| `LEMONSQUEEZY_WEBHOOK_SECRET` | signing secret iz koraka 4 |
+| `PADDLE_CLIENT_TOKEN` | client-side token iz koraka 4 |
+| `PADDLE_API_KEY` | API key iz koraka 4 (za portal: kartica, računi, otkazivanje) |
+| `PADDLE_PRICE_PRO` | Price ID za Pro |
+| `PADDLE_PRICE_ULTRA` | Price ID za Ultra |
+| `PADDLE_WEBHOOK_SECRET` | secret key iz koraka 5 |
+
+Sandbox i live se prepoznaju sami po ključevima (`test_…` / `pdl_sdbx_…`). Dev panel pokazuje šta je podešeno.
 
 Dok ovo nije podešeno, dugme „Izaberi Pro/Ultra“ prikazuje ručnu aktivaciju.
+
+## Promo kodovi (besplatni probni period)
+Pokreni `supabase/migrations/004_promo_codes_paddle.sql`. U Dev panelu → **Promo kodovi** napravi kod (npr. `ULTRA24`, Ultra, 24h). Ljudi ga upisuju ispod cena ili u Podešavanja → Plan, ili otvore link `https://TVOJ-DOMEN/?promo=ULTRA24`. Bez kartice; plan se sam vrati na Free kad istekne. Svako može da iskoristi isti kod samo jednom.

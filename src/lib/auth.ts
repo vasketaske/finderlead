@@ -73,7 +73,7 @@ export const toPublic = (u: UserRecord): PublicUser => {
     planExpiresAt: plan !== "free" && !isStaff(u) ? u.planExpiresAt ?? null : null,
     planSource: (u.planSource as PublicUser["planSource"]) ?? null,
     scans: u.scans ?? 0,
-    billingPortal: Boolean(u.billingPortalUrl),
+    billingPortal: Boolean(u.billingCustomerId || u.billingPortalUrl),
   };
 };
 export const newId = () => randomUUID();

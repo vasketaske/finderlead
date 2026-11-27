@@ -13,6 +13,7 @@ import { MotionRoot, ScrollTrigger, SmoothScroll, Tilt, ViewTransition } from "@
 import { DetailPanel } from "@/components/DetailPanel";
 import { AdminView, DashboardView } from "@/components/Dashboard";
 import { GiftModal } from "@/components/GiftModal";
+import { PromoLinkDialog } from "@/components/Promo";
 import { UpdateToast } from "@/components/UpdateToast";
 import { Preloader, ScrollProgress } from "@/components/Preloader";
 import { SettingsView, type SettingsTab } from "@/components/Settings";
@@ -62,6 +63,7 @@ function App() {
       <AuthModal />
       <UpgradeModal />
       <GiftModal />
+      <PromoLinkDialog />
       <UpdateToast />
     </div>
     </MotionRoot>
