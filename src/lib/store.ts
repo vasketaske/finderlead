@@ -11,7 +11,7 @@ export type UserRecord = {
   plan?: string; role?: string; planExpiresAt?: string | null; planSource?: string | null; scans?: number;
   billingSubscriptionId?: string | null; billingPortalUrl?: string | null;
 };
-export type UserPatch = Partial<Pick<UserRecord, "plan" | "role" | "planExpiresAt" | "planSource" | "billingSubscriptionId" | "billingPortalUrl">>;
+export type UserPatch = Partial<Pick<UserRecord, "name" | "salt" | "hash" | "plan" | "role" | "planExpiresAt" | "planSource" | "billingSubscriptionId" | "billingPortalUrl">>;
 export type GiftRecord = { id: string; toUser: string; fromUser: string | null; fromName: string; plan: string; days: number | null; message: string; createdAt: string; seenAt: string | null };
 export type SiteRecord = PublishedSite & { userId: string; html: string };
 type LeadPatch = { status?: LeadStatus; note?: string };
@@ -123,6 +123,9 @@ function supabaseStore(sb: SupabaseClient): Store {
     listUsers: async () => (must(await sb.from("users").select("*").order("created_at", { ascending: false }).limit(1000)) as UserRow[]).map((r) => toUser(r)!),
     updateUser: async (id, p) => {
       const row: Record<string, unknown> = {};
+      if (p.name !== undefined) row.name = p.name;
+      if (p.salt !== undefined) row.salt = p.salt;
+      if (p.hash !== undefined) row.hash = p.hash;
       if (p.plan !== undefined) row.plan = p.plan;
       if (p.role !== undefined) row.role = p.role;
       if (p.planExpiresAt !== undefined) row.plan_expires_at = p.planExpiresAt;

@@ -101,3 +101,33 @@ export function Tilt({ children, max = 8, className = "" }: { children: React.Re
 }
 
 export { gsap, ScrollTrigger, useGSAP };
+
+/** Fades/slides a page in whenever `k` changes (switching between Dashboard, Dev panel, Podešavanja…). */
+export function ViewTransition({ k, children }: { k: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    if (!ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.fromTo(ref.current, { y: 28, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", clearProps: "filter,transform", duration: 0.6, ease: "power3.out" });
+  }, { dependencies: [k], scope: ref });
+  return <div ref={ref}>{children}</div>;
+}
+
+/** Inertia smooth scrolling (Lenis) kept in sync with ScrollTrigger. Off for reduced motion and touch. */
+export function SmoothScroll() {
+  useGSAP(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
+    let stop = () => {};
+    let alive = true;
+    import("lenis").then(({ default: Lenis }) => {
+      if (!alive) return;
+      const lenis = new Lenis({ duration: 1.1, smoothWheel: true, prevent: (node: HTMLElement) => !!node.closest?.("[role=dialog], [data-lenis-prevent]") });
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (t: number) => lenis.raf(t * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      stop = () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    });
+    return () => { alive = false; stop(); };
+  });
+  return null;
+}

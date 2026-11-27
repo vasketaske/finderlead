@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Sun, X } from "lucide-react";
+import { ChevronDown, CreditCard, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Palette, ShieldCheck, Sun, UserRound, X } from "lucide-react";
 import { RoleBadge } from "./Dashboard";
 import { Logo, LogoMark } from "./Logo";
 import { initials, useAuth } from "@/lib/client";
 import { useTheme } from "@/lib/theme";
 
-export type View = "search" | "dashboard" | "admin";
+export type View = "search" | "dashboard" | "admin" | "settings";
+export type OpenSettings = (tab: "profil" | "bezbednost" | "plan" | "izgled") => void;
 
 type Item = { id: string; label: string; section?: string; view: View };
 const ITEMS: Item[] = [
@@ -18,15 +19,17 @@ const ITEMS: Item[] = [
   { id: "pitanja", label: "Pitanja", section: "pitanja", view: "search" },
   { id: "dashboard", label: "Dashboard", view: "dashboard" },
 ];
-const ADMIN_ITEM: Item = { id: "admin", label: "Admin", view: "admin" };
+const ADMIN_ITEM: Item = { id: "admin", label: "Dev panel", view: "admin" };
 
-export function Navbar({ view, setView }: { view: View; setView: (v: View) => void }) {
+export function Navbar({ view, setView, openSettings }: { view: View; setView: (v: View) => void; openSettings: OpenSettings }) {
   const { user, ready, leads, openAuth, logout, plan, openUpgrade, isStaff } = useAuth();
   const items = isStaff ? [...ITEMS, ADMIN_ITEM] : ITEMS;
   const { theme, toggle } = useTheme();
   const [section, setSection] = useState("pretraga");
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
   const locked = useRef(false); // true while a click-initiated smooth scroll is running
   const active = view === "search" ? section : view;
 
@@ -36,7 +39,10 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
     let raf = 0;
     const update = () => {
       raf = 0;
-      setScrolled(window.scrollY > 8);
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      // hide while scrolling down past the hero, show again on any upward scroll
+      if (Math.abs(y - lastY.current) > 6) { setHidden(y > lastY.current && y > 480); lastY.current = y; }
       if (view !== "search" || locked.current) return;
       const ids = ITEMS.filter((i) => i.section).map((i) => i.section!);
       const line = 140;
@@ -84,7 +90,7 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
   }, [active, user, leads.length, items.length]);
 
   return (
-    <header className="sticky z-40" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+    <header className={`sticky z-40 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden && !menu && !locked.current ? "-translate-y-[110%]" : ""}`} style={{ top: "env(safe-area-inset-top, 0px)" }}>
       {/* Clear at the top (part of the landing page); once you scroll, a single hairline separates it */}
       <div className={`relative border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${scrolled || menu ? "border-border backdrop-blur-xl" : "border-transparent"}`}
         style={{ background: scrolled || menu ? "var(--nav-bg)" : "transparent" }}>
@@ -115,7 +121,7 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
             <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? "Uključi svetlu temu" : "Uključi tamnu temu"} title={theme === "dark" ? "Svetla tema" : "Tamna tema"}>
               <span className="grid size-10 place-items-center text-fg">{theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</span>
             </button>
-            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu name={user.name} email={user.email} planName={plan.name} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} onLogout={logout} onLeads={() => go(ITEMS[ITEMS.length - 1])} role={user.role} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} /> : (
+            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(ITEMS[ITEMS.length - 1])} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
               <>
                 <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">Prijava</button>
                 <button onClick={() => openAuth("register")} className="ring-btn cursor-pointer">
@@ -147,7 +153,8 @@ export function Navbar({ view, setView }: { view: View; setView: (v: View) => vo
   );
 }
 
-function UserMenu({ name, email, planName, onUpgrade, onLogout, onLeads, role, onAdmin }: { name: string; email: string; planName: string; onUpgrade?: () => void; onLogout: () => void; onLeads: () => void; role: string; onAdmin?: () => void }) {
+function UserMenu({ onLogout, onDashboard, onAdmin, onSettings, onUpgrade }: { onLogout: () => void; onDashboard: () => void; onAdmin?: () => void; onSettings: OpenSettings; onUpgrade?: () => void }) {
+  const { user, plan } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -157,41 +164,57 @@ function UserMenu({ name, email, planName, onUpgrade, onLogout, onLeads, role, o
     document.addEventListener("mousedown", onDoc); document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
   }, [open]);
+  if (!user) return null;
+  const close = (fn: () => void) => () => { fn(); setOpen(false); };
+  const items: { icon: typeof LogOut; label: string; desc: string; onClick: () => void; accent?: boolean }[] = [
+    { icon: LayoutDashboard, label: "Dashboard", desc: "Lidovi, sajtovi i statistika", onClick: close(onDashboard) },
+    { icon: UserRound, label: "Profil", desc: "Ime, email i nalog", onClick: close(() => onSettings("profil")) },
+    { icon: CreditCard, label: "Plan i naplata", desc: `${plan.name}${user.planExpiresAt ? " · sa rokom" : ""}`, onClick: close(() => onSettings("plan")) },
+    { icon: KeyRound, label: "Bezbednost", desc: "Promena lozinke", onClick: close(() => onSettings("bezbednost")) },
+    { icon: Palette, label: "Izgled", desc: "Svetla, tamna ili kao uređaj", onClick: close(() => onSettings("izgled")) },
+    ...(onAdmin ? [{ icon: ShieldCheck, label: "Dev panel", desc: "Korisnici, pokloni, naplata", onClick: close(onAdmin), accent: true }] : []),
+  ];
 
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="ring-btn cursor-pointer">
         <span className="flex h-10 items-center gap-2 pr-3 pl-1">
-          <span className="grid size-8 place-items-center rounded-full bg-fg font-display text-xs font-bold text-bg">{initials(name)}</span>
-          <span className="hidden max-w-28 truncate text-sm font-medium text-fg xl:inline">{name.split(" ")[0]}</span>
+          <span className={`grid size-8 place-items-center rounded-full font-display text-xs font-bold ${user.role !== "user" ? "bg-[#2B8FE0] text-white" : "bg-fg text-bg"}`}>{initials(user.name)}</span>
+          <span className="hidden max-w-28 truncate text-sm font-medium text-fg xl:inline">{user.name.split(" ")[0]}</span>
           <ChevronDown className={`size-4 text-muted-fg transition ${open ? "rotate-180" : ""}`} aria-hidden />
         </span>
       </button>
       {open && (
-        <div role="menu" className="pop absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-border bg-card shadow-float">
-          <div className="border-b border-border p-4">
-            <p className="flex items-center gap-2 truncate font-bold">{name} <RoleBadge role={role} /></p>
-            <p className="truncate text-sm text-muted-fg">{email}</p>
-            <div className="mt-3 flex items-center justify-between rounded-xl bg-muted px-3 py-2">
-              <span className="text-sm">Plan: <b>{planName}</b></span>
-              {onUpgrade && <button onClick={() => { onUpgrade(); setOpen(false); }} className="cursor-pointer text-sm font-bold text-primary hover:underline">Nadogradi</button>}
+        <div role="menu" className="pop absolute right-0 mt-3 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-border bg-card shadow-float">
+          <div className="relative overflow-hidden bg-[#0B0B0C] p-5 text-white">
+            <div aria-hidden className="gridlines absolute inset-0 [--grid:rgba(255,255,255,.05)]" />
+            <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-[#2B8FE0]/40 blur-3xl" />
+            <div className="relative flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-white to-[#cfe6ff] font-display text-lg font-extrabold text-black">{initials(user.name)}</span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 truncate font-bold">{user.name} <RoleBadge role={user.role} /></p>
+                <p className="truncate text-sm text-white/60">{user.email}</p>
+              </div>
+            </div>
+            <div className="relative mt-4 flex items-center justify-between rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
+              <span className="text-sm">Plan: <b>{plan.name}</b></span>
+              {onUpgrade ? <button onClick={close(onUpgrade)} className="cursor-pointer rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-black">Nadogradi</button> : <span className="text-xs font-semibold text-[#5AAEF3]">Sve otključano</span>}
             </div>
           </div>
-          <div className="p-1.5">
-            <MenuItem icon={LayoutDashboard} onClick={() => { onLeads(); setOpen(false); }}>Dashboard</MenuItem>
-            {onAdmin && <MenuItem icon={ShieldCheck} onClick={() => { onAdmin(); setOpen(false); }}>Admin</MenuItem>}
-            <MenuItem icon={LogOut} danger onClick={() => { onLogout(); setOpen(false); }}>Odjavi se</MenuItem>
+          <div className="p-2">
+            {items.map((it, i) => (
+              <button key={it.label} role="menuitem" onClick={it.onClick} className="rise flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-muted" style={{ animationDelay: `${i * 35}ms` }}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${it.accent ? "bg-[#2B8FE0] text-white" : "bg-muted"}`}><it.icon className="size-[18px]" aria-hidden /></span>
+                <span className="min-w-0"><span className="block text-sm font-semibold">{it.label}</span><span className="block truncate text-xs text-muted-fg">{it.desc}</span></span>
+              </button>
+            ))}
+            <div className="my-1.5 h-px bg-border" />
+            <button role="menuitem" onClick={close(onLogout)} className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft">
+              <span className="grid size-9 place-items-center"><LogOut className="size-[18px]" aria-hidden /></span>Odjavi se
+            </button>
           </div>
         </div>
       )}
     </div>
-  );
-}
-
-function MenuItem({ icon: Icon, children, onClick, danger }: { icon: typeof LogOut; children: React.ReactNode; onClick: () => void; danger?: boolean }) {
-  return (
-    <button role="menuitem" onClick={onClick} className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${danger ? "text-danger hover:bg-danger-soft" : "hover:bg-muted"}`}>
-      <Icon className="size-4" aria-hidden /> {children}
-    </button>
   );
 }

@@ -158,9 +158,11 @@ export function AdminView() {
   return (
     <div className="space-y-6">
       <div className="rise">
-        <p className="flex items-center gap-2 text-sm font-semibold text-primary">Admin <RoleBadge role={user?.role ?? "user"} /></p>
-        <h1 className="mt-1 text-4xl font-extrabold sm:text-5xl">Korisnici</h1>
+        <p className="flex items-center gap-2 text-sm font-semibold text-primary">Dev panel <RoleBadge role={user?.role ?? "user"} /></p>
+        <h1 className="mt-1 text-4xl font-extrabold sm:text-5xl">Korisnici i pokloni</h1>
       </div>
+
+      <SetupStatus />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stagger>
         {[["Ukupno korisnika", total, Users], ["Pro / Ultra", paid, Crown], ["Sa poklonom", gifted, GiftIcon], ["Skeniranja ukupno", scans, Radar]].map(([label, value, Icon]) => {
@@ -300,5 +302,58 @@ function GiftDialog({ u, onClose, onDone }: { u: AdminUser; onClose: () => void;
       </div>
     </div>,
     document.body,
+  );
+}
+
+type Status = {
+  billing: { checkoutPro: boolean; checkoutUltra: boolean; variantPro: boolean; variantUltra: boolean; webhookSecret: boolean; webhookUrl: string };
+  services: { googleMaps: boolean; authSecret: boolean; storage: string; claude: boolean };
+  database: { ok: boolean; detail: string };
+};
+
+/** What is configured on the server (no values shown), so the owner sees at a glance why payments or search would not work. */
+function SetupStatus() {
+  const [st, setSt] = useState<Status | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { fetch("/api/admin/status").then((r) => r.json()).then((j) => j.billing && setSt(j)).catch(() => {}); }, []);
+  if (!st) return <div className="h-40 animate-pulse rounded-3xl bg-card" />;
+  const b = st.billing;
+  const billingOn = b.checkoutPro && b.checkoutUltra && b.variantPro && b.variantUltra && b.webhookSecret;
+  const Row = ({ ok, label, hint }: { ok: boolean; label: string; hint?: string }) => (
+    <li className="flex items-start gap-3 py-2">
+      <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-black ${ok ? "bg-success text-white" : "bg-danger-soft text-danger"}`}>{ok ? "✓" : "!"}</span>
+      <span className="min-w-0 text-sm"><b className="font-semibold">{label}</b>{!ok && hint && <span className="block text-muted-fg">{hint}</span>}</span>
+    </li>
+  );
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-extrabold">Naplata (Lemon Squeezy)</h2>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${billingOn ? "bg-success-soft text-success" : "bg-muted text-muted-fg"}`}>{billingOn ? "Uključena" : "Nije podešena"}</span>
+        </div>
+        <ul className="mt-3 divide-y divide-border">
+          <Row ok={b.checkoutPro && b.checkoutUltra} label="Checkout linkovi (Pro i Ultra)" hint="LEMONSQUEEZY_CHECKOUT_PRO i _ULTRA u Vercel" />
+          <Row ok={b.variantPro && b.variantUltra} label="Variant ID-jevi" hint="LEMONSQUEEZY_VARIANT_PRO i _ULTRA" />
+          <Row ok={b.webhookSecret} label="Webhook tajna" hint="LEMONSQUEEZY_WEBHOOK_SECRET" />
+        </ul>
+        <div className="mt-3 rounded-2xl bg-bg p-3">
+          <p className="text-xs font-semibold text-muted-fg">Webhook adresa za Lemon Squeezy</p>
+          <div className="mt-1 flex items-center gap-2">
+            <code className="min-w-0 flex-1 truncate font-mono text-xs">{b.webhookUrl}</code>
+            <button onClick={() => navigator.clipboard.writeText(b.webhookUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {})} className="h-8 cursor-pointer rounded-lg border border-border px-2.5 text-xs font-semibold hover:bg-muted">{copied ? "Kopirano" : "Kopiraj"}</button>
+          </div>
+        </div>
+      </section>
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+        <h2 className="font-display text-xl font-extrabold">Servisi</h2>
+        <ul className="mt-3 divide-y divide-border">
+          <Row ok={st.database.ok} label={st.database.ok ? "Baza podataka" : "Baza podataka"} hint={st.database.detail} />
+          <Row ok={st.services.googleMaps} label="Google Maps pretraga" hint="GOOGLE_MAPS_API_KEY (bez njega radi demo)" />
+          <Row ok={st.services.authSecret} label="Zaštita sesija" hint="AUTH_SECRET" />
+          <Row ok={st.services.storage === "supabase"} label="Čuvanje u Supabase" hint="SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY" />
+        </ul>
+      </section>
+    </div>
   );
 }

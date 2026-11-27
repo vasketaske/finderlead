@@ -9,10 +9,12 @@ import { HeroLens } from "@/components/HeroLens";
 import { LockedCard, ResultCard } from "@/components/ResultCard";
 import { PricingSection, UpgradeModal } from "@/components/Pricing";
 import { BigFooter, FinalCta, HowItWorksPinned, StatsBand } from "@/components/Landing";
-import { MotionRoot, ScrollTrigger, Tilt } from "@/components/motion";
+import { MotionRoot, ScrollTrigger, SmoothScroll, Tilt, ViewTransition } from "@/components/motion";
 import { DetailPanel } from "@/components/DetailPanel";
 import { AdminView, DashboardView } from "@/components/Dashboard";
 import { GiftModal } from "@/components/GiftModal";
+import { Preloader, ScrollProgress } from "@/components/Preloader";
+import { SettingsView, type SettingsTab } from "@/components/Settings";
 import { LogoMark } from "@/components/Logo";
 import { CATEGORIES } from "@/lib/categories";
 import { Examples, Faq, StepLoop } from "@/components/Sections";
@@ -32,15 +34,22 @@ export default function Page() {
 
 function App() {
   const [view, setView] = useState<View>("search");
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("profil");
+  const openSettings = (t: SettingsTab) => { setSettingsTab(t); setView("settings"); window.scrollTo({ top: 0 }); };
   return (
     <MotionRoot deps={[view]}>
     <div className="flex min-h-dvh flex-col">
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top,0px)] bg-bg" />
-      <Navbar view={view} setView={setView} />
+      <SmoothScroll />
+      <Preloader />
+      <ScrollProgress />
+      <Navbar view={view} setView={setView} openSettings={openSettings} />
       <div className="flex-1">
         {view === "search" ? <SearchView /> : (
           <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            {view === "admin" ? <AdminView /> : <DashboardView onSearch={() => setView("search")} />}
+            <ViewTransition k={view + (view === "settings" ? settingsTab : "")}>
+              {view === "admin" ? <AdminView /> : view === "settings" ? <SettingsView tab={settingsTab} setTab={setSettingsTab} /> : <DashboardView onSearch={() => setView("search")} />}
+            </ViewTransition>
           </main>
         )}
       </div>

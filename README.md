@@ -90,7 +90,7 @@ U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli sam
 - **Kontakt za nadogradnju (opciono):** `NEXT_PUBLIC_CONTACT_EMAIL` – prikazuje se u prozoru za nadogradnju dok online plaćanje nije povezano.
 
 ## Uloge, admin i pokloni
-- **Uloge:** `user`, `admin`, `dev` (kolona `role` u tabeli `users`). Admin i Dev vide stranicu **Admin** i uvek imaju Ultra. Samo Dev može da menja uloge.
+- **Uloge:** `user`, `admin`, `dev` (kolona `role` u tabeli `users`). Najsigurnije: u Vercel dodaj `DEV_EMAILS=tvoj@email.com` (Dev) ili `ADMIN_EMAILS=...` (Admin) i uradi Redeploy. Admin i Dev vide stranicu **Admin** i uvek imaju Ultra. Samo Dev može da menja uloge.
 - **Pokloni:** Admin → Korisnici → **Pokloni** → plan, trajanje i poruka. Korisnik pri sledećem otvaranju sajta dobija prozor sa poklonom (od koga je, koji plan i koliko traje). Kad poklon istekne, plan se vraća na Free.
 - **Nadogradnja baze:** pokreni `supabase/migrations/003_roles_gifts_billing.sql`. Ona i nalogu `VaskeDev` daje ulogu Dev.
 

@@ -24,13 +24,20 @@ export function useTheme() {
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => { mq.removeEventListener("change", on); mo.disconnect(); };
   }, []);
+  /** "system" removes the saved choice and follows the device again. */
+  const setMode = (mode: Theme | "system") => {
+    if (mode === "system") { delete document.documentElement.dataset.theme; try { localStorage.removeItem(KEY); } catch {} }
+    else { document.documentElement.dataset.theme = mode; try { localStorage.setItem(KEY, mode); } catch {} }
+    setTheme(current());
+  };
+  const mode = (): Theme | "system" => { try { const v = localStorage.getItem(KEY); return v === "light" || v === "dark" ? v : "system"; } catch { return "system"; } };
   const toggle = () => {
     const next: Theme = current() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem(KEY, next); } catch {}
     setTheme(next);
   };
-  return { theme, toggle };
+  return { theme, toggle, setMode, mode };
 }
 
 /** Inline script for <head>: applies the saved theme before first paint (no flash). */

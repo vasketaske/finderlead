@@ -45,12 +45,14 @@ export async function currentUser(): Promise<UserRecord | null> {
   try { return await store.userById(id); } catch { return null; }
 }
 
-const adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+const emailList = (v?: string) => (v ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+const adminEmails = () => emailList(process.env.ADMIN_EMAILS);
+const devEmails = () => emailList(process.env.DEV_EMAILS);
 
 /** "dev" and "admin" can open the admin page; ADMIN_EMAILS are always admins. */
 export function roleOf(u: Pick<UserRecord, "email" | "role"> | null): PublicUser["role"] {
   if (!u) return "user";
-  if (u.role === "dev") return "dev";
+  if (u.role === "dev" || devEmails().includes(u.email.toLowerCase())) return "dev";
   if (u.role === "admin" || adminEmails().includes(u.email.toLowerCase())) return "admin";
   return "user";
 }
