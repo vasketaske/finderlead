@@ -43,5 +43,6 @@ begin
 exception when unique_violation then raise exception 'promo_already_used';
 end $$;
 revoke all on function public.redeem_promo(text, uuid) from public, anon, authenticated;
+grant execute on function public.redeem_promo(text, uuid) to service_role;
 
 notify pgrst, 'reload schema';
