@@ -590,4 +590,9 @@ export const EN: Record<string, string> = {
   "API pristup": "API access",
   "Lični account menadžer": "Dedicated account manager",
   "Tvoj plan dozvoljava {n} objavljenih sajtova.": "Your plan allows {n} published sites.",
+  "Pravno i kontakt": "Legal & contact",
+  "Cenovnik": "Pricing",
+  "Uslovi korišćenja": "Terms of Service",
+  "Politika privatnosti": "Privacy Policy",
+  "Povraćaj novca": "Refund Policy",
 };

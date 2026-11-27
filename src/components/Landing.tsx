@@ -187,6 +187,9 @@ export function FinalCta() {
 }
 
 /* ---------------- footer ---------------- */
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+const LEGAL_LINKS: [string, string][] = [["/pricing", "Cenovnik"], ["/terms", "Uslovi korišćenja"], ["/privacy", "Politika privatnosti"], ["/refund", "Povraćaj novca"]];
+
 export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
   const links: [string, string][] = [["pretraga", t("Pretraga")], ["kako-radi", t("Kako radi")], ["primeri", t("Primeri sajtova")], ["cene", t("Cene")], ["pitanja", t("Pitanja")]];
   return (
@@ -195,7 +198,7 @@ export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-[58%] opacity-[.07]">
         <div className="mx-auto max-w-7xl px-4 text-fg sm:px-6"><Logo fluid /></div>
       </div>
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 pt-24 pb-14 sm:px-6 sm:pt-32 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 pt-24 pb-14 sm:px-6 sm:pt-32 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo height={34} className="text-fg" />
           <p className="mt-4 max-w-sm text-muted-fg">{t("Pronalazi lokalne biznise bez sajta na Google Maps i pravi im sajt za par sekundi.")}</p>
@@ -210,6 +213,13 @@ export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
           <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">{t("Podaci")}</p>
           <p className="mt-4 text-sm leading-relaxed text-muted-fg">{t("Biznisi, ocene i radno vreme dolaze iz Google Maps Platform u trenutku pretrage.")}</p>
         </div>
+        <nav aria-label={t("Pravno i kontakt")}>
+          <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">{t("Pravno i kontakt")}</p>
+          <ul className="mt-4 space-y-2.5">
+            {LEGAL_LINKS.map(([href, label]) => <li key={href}><a href={href} className="font-medium hover:text-primary">{t(label)}</a></li>)}
+            {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`} className="font-medium hover:text-primary">{CONTACT_EMAIL}</a></li>}
+          </ul>
+        </nav>
       </div>
       <div className="relative z-10 border-t border-border">
         <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-muted-fg sm:px-6">© {new Date().getFullYear()} FinderLead</p>
