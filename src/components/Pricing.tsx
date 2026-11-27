@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Crown, Sparkles, X, Zap } from "lucide-react";
 import { PLANS, type PlanId } from "@/lib/plans";
@@ -13,10 +13,23 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export function PlanCards({ compact = false }: { compact?: boolean }) {
   const { user, plan, openAuth, openUpgrade } = useAuth();
 
+  const [busy, setBusy] = useState<PlanId | null>(null);
+
+  /** Sends the person to Lemon Squeezy checkout; falls back to manual activation while payments are off. */
+  async function checkout(id: PlanId) {
+    setBusy(id);
+    try {
+      const r = await fetch(`/api/billing/checkout?plan=${id}`);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { window.location.href = j.url; return; }
+      openUpgrade(`Izabrao si ${PLANS[id].name}`);
+    } finally { setBusy(null); }
+  }
+
   function choose(id: PlanId) {
     if (id === "free") { if (!user) openAuth("register"); return; }
-    if (!user) { openAuth("register", () => openUpgrade(`Izabrao si ${PLANS[id].name}`)); return; }
-    openUpgrade(`Izabrao si ${PLANS[id].name}`);
+    if (!user) { openAuth("register", () => checkout(id)); return; }
+    checkout(id);
   }
 
   return (
@@ -50,9 +63,9 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
                 </li>
               ))}
             </ul>
-            <button onClick={() => choose(id)} disabled={!!current}
+            <button onClick={() => choose(id)} disabled={!!current || busy === id}
               className={`relative mt-7 inline-flex h-12 cursor-pointer items-center justify-center rounded-2xl font-display font-bold transition disabled:cursor-default ${featured ? "bg-white text-black hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_40px_-12px_rgba(90,174,243,.7)] disabled:opacity-70" : current ? "bg-muted text-muted-fg" : "btn-primary"}`}>
-              {current ? "Trenutni plan" : id === "free" ? (user ? "Besplatno" : "Počni besplatno") : `Izaberi ${p.name}`}
+              {current ? "Trenutni plan" : busy === id ? "Otvaram plaćanje…" : id === "free" ? (user ? "Besplatno" : "Počni besplatno") : `Izaberi ${p.name}`}
             </button>
           </div>
         );

@@ -5,6 +5,7 @@ import { findCategory } from "@/lib/categories";
 import type { SearchResponse } from "@/lib/types";
 import { currentUser, effectivePlan } from "@/lib/auth";
 import { gateResults } from "@/lib/gate";
+import { store } from "@/lib/store";
 
 export async function POST(req: Request) {
   const { category = "", city = "" } = await req.json().catch(() => ({}));
@@ -12,7 +13,9 @@ export async function POST(req: Request) {
   if (!cat) return NextResponse.json({ error: "Izaberi delatnost sa liste." }, { status: 400 });
   if (!String(city).trim()) return NextResponse.json({ error: "Upiši grad ili kraj." }, { status: 400 });
 
-  const plan = effectivePlan(await currentUser());
+  const me = await currentUser();
+  const plan = effectivePlan(me);
+  if (me) store.countScan(me.id).catch(() => {});
 
   if (!hasKey()) {
     const all = demoResults(cat, String(city));

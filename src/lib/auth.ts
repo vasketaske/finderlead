@@ -45,14 +45,34 @@ export async function currentUser(): Promise<UserRecord | null> {
   try { return await store.userById(id); } catch { return null; }
 }
 
-/** The owner's accounts (ADMIN_EMAILS, comma separated) always get Ultra. */
-export function effectivePlan(u: Pick<UserRecord, "email" | "plan"> | null): PublicUser["plan"] {
+const adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+
+/** "dev" and "admin" can open the admin page; ADMIN_EMAILS are always admins. */
+export function roleOf(u: Pick<UserRecord, "email" | "role"> | null): PublicUser["role"] {
+  if (!u) return "user";
+  if (u.role === "dev") return "dev";
+  if (u.role === "admin" || adminEmails().includes(u.email.toLowerCase())) return "admin";
+  return "user";
+}
+export const isStaff = (u: Pick<UserRecord, "email" | "role"> | null) => roleOf(u) !== "user";
+
+/** Staff always get Ultra. A gifted or paid plan with an end date falls back to Free once it ends. */
+export function effectivePlan(u: Pick<UserRecord, "email" | "plan" | "role" | "planExpiresAt"> | null): PublicUser["plan"] {
   if (!u) return "free";
-  const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  if (admins.includes(u.email.toLowerCase())) return "ultra";
+  if (isStaff(u)) return "ultra";
+  if (u.planExpiresAt && new Date(u.planExpiresAt).getTime() < Date.now()) return "free";
   return u.plan === "pro" || u.plan === "ultra" ? u.plan : "free";
 }
 
-export const toPublic = (u: UserRecord): PublicUser => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, plan: effectivePlan(u) });
+export const toPublic = (u: UserRecord): PublicUser => {
+  const plan = effectivePlan(u);
+  return {
+    id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, plan, role: roleOf(u),
+    planExpiresAt: plan !== "free" && !isStaff(u) ? u.planExpiresAt ?? null : null,
+    planSource: (u.planSource as PublicUser["planSource"]) ?? null,
+    scans: u.scans ?? 0,
+    billingPortal: Boolean(u.billingPortalUrl),
+  };
+};
 export const newId = () => randomUUID();
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

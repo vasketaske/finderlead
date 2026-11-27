@@ -88,3 +88,26 @@ U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli sam
 - **Tvoj nalog = Ultra:** u Vercel dodaj `ADMIN_EMAILS=tvoj@email.com`.
 - **Ručna aktivacija plana:** Supabase → Table Editor → `users` → kolona `plan` → upiši `pro` ili `ultra`.
 - **Kontakt za nadogradnju (opciono):** `NEXT_PUBLIC_CONTACT_EMAIL` – prikazuje se u prozoru za nadogradnju dok online plaćanje nije povezano.
+
+## Uloge, admin i pokloni
+- **Uloge:** `user`, `admin`, `dev` (kolona `role` u tabeli `users`). Admin i Dev vide stranicu **Admin** i uvek imaju Ultra. Samo Dev može da menja uloge.
+- **Pokloni:** Admin → Korisnici → **Pokloni** → plan, trajanje i poruka. Korisnik pri sledećem otvaranju sajta dobija prozor sa poklonom (od koga je, koji plan i koliko traje). Kad poklon istekne, plan se vraća na Free.
+- **Nadogradnja baze:** pokreni `supabase/migrations/003_roles_gifts_billing.sql`. Ona i nalogu `VaskeDev` daje ulogu Dev.
+
+## Naplata (Lemon Squeezy)
+Bez mesečne pretplate: Lemon Squeezy uzima procenat po prodaji i kao „merchant of record“ sam rešava PDV za kupce iz celog sveta.
+1. Napravi nalog na lemonsqueezy.com i prodavnicu.
+2. Napravi proizvod **FinderLead** sa dve mesečne pretplate: **Pro $4.99** i **Ultra $9.99**.
+3. Za svaku varijantu kopiraj **Share link** (checkout URL) i **Variant ID**.
+4. Settings → Webhooks → dodaj `https://TVOJ-DOMEN/api/billing/webhook`, izaberi sve `subscription_*` događaje i upiši tajnu (signing secret).
+5. U Vercel dodaj:
+
+| Ime | Vrednost |
+|---|---|
+| `LEMONSQUEEZY_CHECKOUT_PRO` | checkout link za Pro |
+| `LEMONSQUEEZY_CHECKOUT_ULTRA` | checkout link za Ultra |
+| `LEMONSQUEEZY_VARIANT_PRO` | Variant ID za Pro |
+| `LEMONSQUEEZY_VARIANT_ULTRA` | Variant ID za Ultra |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | signing secret iz koraka 4 |
+
+Dok ovo nije podešeno, dugme „Izaberi Pro/Ultra“ prikazuje ručnu aktivaciju.

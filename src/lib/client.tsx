@@ -14,6 +14,9 @@ type Ctx = {
   /** Opens the plans dialog; `reason` is shown at the top (e.g. "Otključaj sve lidove"). */
   openUpgrade: (reason?: string) => void;
   closeUpgrade: () => void;
+  /** Re-reads the account (plan, role) from the server, e.g. after a gift or payment. */
+  refreshUser: () => Promise<void>;
+  isStaff: boolean;
   ready: boolean;
   leads: SavedLead[];
   authOpen: AuthMode | null;
@@ -73,6 +76,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     upgradeOpen,
     openUpgrade: (reason) => setUpgradeOpen(reason ?? ""),
     closeUpgrade: () => setUpgradeOpen(null),
+    refreshUser: async () => { try { setUser((await api<{ user: PublicUser | null }>("/api/auth/me")).user); } catch { /* keep current */ } },
+    isStaff: user?.role === "admin" || user?.role === "dev",
     openAuth: (mode = "register", then) => { setAuthOpen(mode); setPending(() => then ?? null); },
     switchAuthMode: (mode) => setAuthOpen(mode),
     closeAuth: () => { setAuthOpen(null); setPending(null); },

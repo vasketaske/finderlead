@@ -51,7 +51,21 @@ export function leadScore(b: Business): number {
   return Math.round((volume * 0.55 + quality * 0.45) * phone * 100);
 }
 
-export type PublicUser = { id: string; name: string; email: string; createdAt: string; plan: "free" | "pro" | "ultra" };
+export type PublicUser = {
+  id: string; name: string; email: string; createdAt: string;
+  plan: "free" | "pro" | "ultra";
+  role: "user" | "admin" | "dev";
+  /** When a gifted/paid plan ends (null = no end date). */
+  planExpiresAt: string | null;
+  planSource: "gift" | "billing" | "manual" | null;
+  scans: number;
+  /** True when a billing portal link exists (paid through Lemon Squeezy). */
+  billingPortal: boolean;
+};
+
+export type Gift = { id: string; fromName: string; plan: "pro" | "ultra"; days: number | null; message: string; createdAt: string; seenAt: string | null };
+
+export type AdminUser = { id: string; name: string; email: string; createdAt: string; plan: PublicUser["plan"]; role: PublicUser["role"]; planExpiresAt: string | null; planSource: string | null; scans: number; leads: number; sites: number };
 
 export type PublishedSite = { slug: string; placeId: string; name: string; createdAt: string; updatedAt: string };
 

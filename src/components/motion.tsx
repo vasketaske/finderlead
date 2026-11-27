@@ -48,7 +48,7 @@ export function MotionRoot({ children, deps = [] }: { children: React.ReactNode;
         const obj = { v: 0 };
         gsap.to(obj, {
           v: to, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
-          onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString("sr-RS"); },
+          onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString("sr-Latn-RS"); },
         });
       });
 

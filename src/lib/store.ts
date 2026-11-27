@@ -6,7 +6,13 @@ import path from "path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { LeadStatus, PublishedSite, SavedLead } from "./types";
 
-export type UserRecord = { id: string; name: string; email: string; salt: string; hash: string; createdAt: string; plan?: string };
+export type UserRecord = {
+  id: string; name: string; email: string; salt: string; hash: string; createdAt: string;
+  plan?: string; role?: string; planExpiresAt?: string | null; planSource?: string | null; scans?: number;
+  billingSubscriptionId?: string | null; billingPortalUrl?: string | null;
+};
+export type UserPatch = Partial<Pick<UserRecord, "plan" | "role" | "planExpiresAt" | "planSource" | "billingSubscriptionId" | "billingPortalUrl">>;
+export type GiftRecord = { id: string; toUser: string; fromUser: string | null; fromName: string; plan: string; days: number | null; message: string; createdAt: string; seenAt: string | null };
 export type SiteRecord = PublishedSite & { userId: string; html: string };
 type LeadPatch = { status?: LeadStatus; note?: string };
 
@@ -24,10 +30,17 @@ interface Store {
   /** Insert or replace (same slug, same owner). */
   saveSite(site: SiteRecord): Promise<void>;
   deleteSite(userId: string, slug: string): Promise<void>;
+  listUsers(): Promise<UserRecord[]>;
+  updateUser(id: string, patch: UserPatch): Promise<void>;
+  countScan(id: string): Promise<void>;
+  addGift(g: GiftRecord): Promise<void>;
+  listGifts(toUser: string): Promise<GiftRecord[]>;
+  markGiftSeen(toUser: string, id: string): Promise<void>;
+  stats(): Promise<{ leads: Record<string, number>; sites: Record<string, number> }>;
 }
 
 /* ---------- JSON file ---------- */
-type FileDB = { users: UserRecord[]; leads: Record<string, SavedLead[]>; sites?: SiteRecord[] };
+type FileDB = { users: UserRecord[]; leads: Record<string, SavedLead[]>; sites?: SiteRecord[]; gifts?: GiftRecord[] };
 const FILE = path.join(process.cwd(), "data", "db.json");
 let queue: Promise<unknown> = Promise.resolve();
 async function readFile(): Promise<FileDB> {
@@ -56,14 +69,29 @@ const fileStore: Store = {
   getSite: async (slug) => ((await readFile()).sites ?? []).find((x) => x.slug === slug) ?? null,
   saveSite: (site) => mutate((db) => { db.sites = [site, ...(db.sites ?? []).filter((x) => x.slug !== site.slug)]; }),
   deleteSite: (userId, slug) => mutate((db) => { db.sites = (db.sites ?? []).filter((x) => !(x.slug === slug && x.userId === userId)); }),
+  listUsers: async () => (await readFile()).users,
+  updateUser: (id, patch) => mutate((db) => { const u = db.users.find((x) => x.id === id); if (u) Object.assign(u, patch); }),
+  countScan: (id) => mutate((db) => { const u = db.users.find((x) => x.id === id); if (u) u.scans = (u.scans ?? 0) + 1; }),
+  addGift: (g) => mutate((db) => { (db.gifts ??= []).unshift(g); }),
+  listGifts: async (toUser) => ((await readFile()).gifts ?? []).filter((g) => g.toUser === toUser),
+  markGiftSeen: (toUser, id) => mutate((db) => { const g = (db.gifts ?? []).find((x) => x.id === id && x.toUser === toUser); if (g && !g.seenAt) g.seenAt = new Date().toISOString(); }),
+  stats: async () => {
+    const db = await readFile();
+    const leads = Object.fromEntries(Object.entries(db.leads).map(([k, v]) => [k, v.length]));
+    const sites: Record<string, number> = {};
+    for (const x of db.sites ?? []) sites[x.userId] = (sites[x.userId] ?? 0) + 1;
+    return { leads, sites };
+  },
 };
 
 /* ---------- Supabase ---------- */
-type UserRow = { id: string; name: string; email: string; salt: string; hash: string; created_at: string; plan?: string };
+type UserRow = { id: string; name: string; email: string; salt: string; hash: string; created_at: string; plan?: string; role?: string; plan_expires_at?: string | null; plan_source?: string | null; scans?: number; billing_subscription_id?: string | null; billing_portal_url?: string | null };
+type GiftRow = { id: string; to_user: string; from_user: string | null; from_name: string; plan: string; days: number | null; message: string; created_at: string; seen_at: string | null };
+const toGift = (r: GiftRow): GiftRecord => ({ id: r.id, toUser: r.to_user, fromUser: r.from_user, fromName: r.from_name, plan: r.plan, days: r.days, message: r.message, createdAt: r.created_at, seenAt: r.seen_at });
 type SiteRow = { slug: string; user_id: string; place_id: string; name: string; html: string; created_at: string; updated_at: string };
 const toSite = (r: SiteRow): SiteRecord => ({ slug: r.slug, userId: r.user_id, placeId: r.place_id, name: r.name, html: r.html, createdAt: r.created_at, updatedAt: r.updated_at });
 type LeadRow = { id: string; data: SavedLead; status: LeadStatus; note: string; saved_at: string };
-const toUser = (r: UserRow | null): UserRecord | null => r && ({ id: r.id, name: r.name, email: r.email, salt: r.salt, hash: r.hash, createdAt: r.created_at, plan: r.plan });
+const toUser = (r: UserRow | null): UserRecord | null => r && ({ id: r.id, name: r.name, email: r.email, salt: r.salt, hash: r.hash, createdAt: r.created_at, plan: r.plan, role: r.role, planExpiresAt: r.plan_expires_at, planSource: r.plan_source, scans: r.scans, billingSubscriptionId: r.billing_subscription_id, billingPortalUrl: r.billing_portal_url });
 function supabaseStore(sb: SupabaseClient): Store {
   const must = <T>({ data, error }: { data: T; error: { message: string } | null }) => { if (error) throw new Error(error.message); return data; };
   return {
@@ -92,6 +120,30 @@ function supabaseStore(sb: SupabaseClient): Store {
       must(await sb.from("sites").upsert({ slug: x.slug, user_id: x.userId, place_id: x.placeId, name: x.name, html: x.html, created_at: x.createdAt, updated_at: x.updatedAt }, { onConflict: "slug" }));
     },
     deleteSite: async (userId, slug) => { must(await sb.from("sites").delete().eq("user_id", userId).eq("slug", slug)); },
+    listUsers: async () => (must(await sb.from("users").select("*").order("created_at", { ascending: false }).limit(1000)) as UserRow[]).map((r) => toUser(r)!),
+    updateUser: async (id, p) => {
+      const row: Record<string, unknown> = {};
+      if (p.plan !== undefined) row.plan = p.plan;
+      if (p.role !== undefined) row.role = p.role;
+      if (p.planExpiresAt !== undefined) row.plan_expires_at = p.planExpiresAt;
+      if (p.planSource !== undefined) row.plan_source = p.planSource;
+      if (p.billingSubscriptionId !== undefined) row.billing_subscription_id = p.billingSubscriptionId;
+      if (p.billingPortalUrl !== undefined) row.billing_portal_url = p.billingPortalUrl;
+      must(await sb.from("users").update(row).eq("id", id));
+    },
+    countScan: async (id) => {
+      const r = must(await sb.from("users").select("scans").eq("id", id).maybeSingle()) as { scans?: number } | null;
+      if (r) must(await sb.from("users").update({ scans: (r.scans ?? 0) + 1 }).eq("id", id));
+    },
+    addGift: async (g) => { must(await sb.from("gifts").insert({ id: g.id, to_user: g.toUser, from_user: g.fromUser, from_name: g.fromName, plan: g.plan, days: g.days, message: g.message, created_at: g.createdAt, seen_at: g.seenAt })); },
+    listGifts: async (toUser) => (must(await sb.from("gifts").select("*").eq("to_user", toUser).order("created_at", { ascending: false })) as GiftRow[]).map(toGift),
+    markGiftSeen: async (toUser, id) => { must(await sb.from("gifts").update({ seen_at: new Date().toISOString() }).eq("to_user", toUser).eq("id", id).is("seen_at", null)); },
+    stats: async () => {
+      const leadRows = must(await sb.from("leads").select("user_id").limit(100000)) as { user_id: string }[];
+      const siteRows = must(await sb.from("sites").select("user_id").limit(100000)) as { user_id: string }[];
+      const count = (rows: { user_id: string }[]) => rows.reduce<Record<string, number>>((m, x) => ((m[x.user_id] = (m[x.user_id] ?? 0) + 1), m), {});
+      return { leads: count(leadRows), sites: count(siteRows) };
+    },
   };
 }
 
@@ -107,6 +159,7 @@ export function explainStoreError(err: unknown): string {
   if (!sbClient) return "Supabase nije podešen: u Vercel dodaj SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY, pa uradi Redeploy.";
   const raw = String((err as Error)?.message ?? err).slice(0, 180);
   if (m.includes("could not find the table") || m.includes("relation") && m.includes("does not exist")) return `Tabele u bazi ne postoje: u Supabase SQL Editoru pokreni supabase/schema.sql. (Baza kaže: ${raw})`;
+  if (/(role|plan_expires_at|scans|billing_)/.test(m) && (m.includes("column") || m.includes("schema cache")) || m.includes("'gifts'") || m.includes("public.gifts")) return `Baza treba nadogradnju za uloge, poklone i naplatu: u Supabase SQL Editoru pokreni supabase/migrations/003_roles_gifts_billing.sql. (Baza kaže: ${raw})`;
   if (m.includes("plan") && (m.includes("column") || m.includes("schema cache")) || m.includes("'sites'") || m.includes("public.sites")) return `Baza treba nadogradnju za planove i objavljene sajtove: u Supabase SQL Editoru pokreni supabase/migrations/002_plans_and_sites.sql. (Baza kaže: ${raw})`;
   if (m.includes("column") && m.includes("does not exist") || m.includes("schema cache")) return `Tabele postoje, ali nisu kao u supabase/schema.sql. Pokreni schema.sql ponovo. (Baza kaže: ${raw})`;
   if (m.includes("row-level security") || m.includes("permission denied")) return "Upisan je javni (anon/publishable) ključ. U SUPABASE_SERVICE_ROLE_KEY stavi service_role ili sb_secret_ ključ.";
@@ -118,8 +171,8 @@ export function explainStoreError(err: unknown): string {
 /** Read-only connectivity check used by /api/health. */
 export async function checkStore(): Promise<{ ok: boolean; detail: string }> {
   if (!sbClient) return { ok: false, detail: explainStoreError(null) };
-  for (const table of ["users", "leads", "sites"]) {
-    const { error } = await sbClient.from(table).select(table === "users" ? "id,plan" : "*").limit(1);
+  for (const table of ["users", "leads", "sites", "gifts"]) {
+    const { error } = await sbClient.from(table).select(table === "users" ? "id,plan,role,plan_expires_at,scans" : "*").limit(1);
     if (error) return { ok: false, detail: explainStoreError(error) };
   }
   return { ok: true, detail: "Supabase je povezan i tabele postoje." };

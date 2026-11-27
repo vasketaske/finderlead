@@ -11,7 +11,8 @@ import { PricingSection, UpgradeModal } from "@/components/Pricing";
 import { BigFooter, FinalCta, HowItWorksPinned, StatsBand } from "@/components/Landing";
 import { MotionRoot, ScrollTrigger, Tilt } from "@/components/motion";
 import { DetailPanel } from "@/components/DetailPanel";
-import { LeadsView } from "@/components/LeadsView";
+import { AdminView, DashboardView } from "@/components/Dashboard";
+import { GiftModal } from "@/components/GiftModal";
 import { LogoMark } from "@/components/Logo";
 import { CATEGORIES } from "@/lib/categories";
 import { Examples, Faq, StepLoop } from "@/components/Sections";
@@ -39,13 +40,14 @@ function App() {
       <div className="flex-1">
         {view === "search" ? <SearchView /> : (
           <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            <LeadsView onSearch={() => setView("search")} />
+            {view === "admin" ? <AdminView /> : <DashboardView onSearch={() => setView("search")} />}
           </main>
         )}
       </div>
       <BigFooter onNav={(id) => { setView("search"); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80); }} />
       <AuthModal />
       <UpgradeModal />
+      <GiftModal />
     </div>
     </MotionRoot>
   );

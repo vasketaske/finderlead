@@ -13,7 +13,7 @@ const STATUS_STYLE: Record<LeadStatus, string> = {
   new: "bg-primary-soft text-primary", contacted: "bg-muted text-fg", offer: "bg-muted text-fg", won: "bg-success-soft text-success", lost: "bg-muted text-muted-fg",
 };
 
-export function LeadsView({ onSearch }: { onSearch: () => void }) {
+export function LeadsView({ onSearch, embedded = false }: { onSearch: () => void; embedded?: boolean }) {
   const { user, ready, leads, openAuth, updateLead, removeLead } = useAuth();
   const [filter, setFilter] = useState<LeadStatus | "all">("all");
 
@@ -39,6 +39,7 @@ export function LeadsView({ onSearch }: { onSearch: () => void }) {
 
   return (
     <div className="rise space-y-6">
+      {!embedded && (
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-primary">Zdravo, {user.name.split(" ")[0]}</p>
@@ -46,6 +47,7 @@ export function LeadsView({ onSearch }: { onSearch: () => void }) {
         </div>
         <button onClick={onSearch} className="btn-primary inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-5 font-semibold"><Radar className="size-4" aria-hidden /> Nova pretraga</button>
       </div>
+      )}
 
       <PublishedSites />
 
