@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, Crown, Sparkles, X, Zap } from "lucide-react";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "@/lib/client";
+import { t, getLang } from "@/lib/i18n";
 
 const ICON = { free: Zap, pro: Sparkles, ultra: Crown } as const;
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
@@ -22,7 +23,7 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
       const r = await fetch(`/api/billing/checkout?plan=${id}`);
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { window.location.href = j.url; return; }
-      openUpgrade(`Izabrao si ${PLANS[id].name}`);
+      openUpgrade(t("Izabrao si {plan}", { plan: PLANS[id].name }));
     } finally { setBusy(null); }
   }
 
@@ -48,24 +49,24 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
                 <span className={`grid size-9 place-items-center rounded-xl ${featured ? "bg-white text-black" : "bg-fg text-bg"}`}><Icon className="size-[18px]" aria-hidden /></span>
                 {p.name}
               </span>
-              {featured && <span className="rounded-full bg-[#2B8FE0] px-2.5 py-1 text-xs font-bold text-white">Najpopularniji</span>}
-              {current && !featured && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">Tvoj plan</span>}
+              {featured && <span className="rounded-full bg-[#2B8FE0] px-2.5 py-1 text-xs font-bold text-white">{t("Najpopularniji")}</span>}
+              {current && !featured && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">{t("Tvoj plan")}</span>}
             </div>
             <p className="relative mt-5 flex items-end gap-1.5">
               <span className="font-display text-5xl leading-none font-extrabold tracking-tight">{p.price}</span>
-              <span className={`pb-1 text-sm ${featured ? "text-white/60" : "text-muted-fg"}`}>/ mesečno</span>
+              <span className={`pb-1 text-sm ${featured ? "text-white/60" : "text-muted-fg"}`}>{t("/ mesečno")}</span>
             </p>
-            <p className={`relative mt-3 text-sm ${featured ? "text-white/70" : "text-muted-fg"}`}>{p.tagline}</p>
+            <p className={`relative mt-3 text-sm ${featured ? "text-white/70" : "text-muted-fg"}`}>{t(p.tagline)}</p>
             <ul className="relative mt-6 flex-1 space-y-2.5 text-[15px]">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-2.5">
-                  <Check className={`mt-0.5 size-[18px] shrink-0 ${featured ? "text-[#5AAEF3]" : "text-primary"}`} aria-hidden />{f}
+                  <Check className={`mt-0.5 size-[18px] shrink-0 ${featured ? "text-[#5AAEF3]" : "text-primary"}`} aria-hidden />{t(f)}
                 </li>
               ))}
             </ul>
             <button onClick={() => choose(id)} disabled={!!current || busy === id}
               className={`relative mt-7 inline-flex h-12 cursor-pointer items-center justify-center rounded-2xl font-display font-bold transition disabled:cursor-default ${featured ? "bg-white text-black hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_40px_-12px_rgba(90,174,243,.7)] disabled:opacity-70" : current ? "bg-muted text-muted-fg" : "btn-primary"}`}>
-              {current ? "Trenutni plan" : busy === id ? "Otvaram plaćanje…" : id === "free" ? (user ? "Besplatno" : "Počni besplatno") : `Izaberi ${p.name}`}
+              {current ? t("Trenutni plan") : busy === id ? t("Otvaram plaćanje…") : id === "free" ? (user ? t("Besplatno") : t("Počni besplatno")) : t("Izaberi {plan}", { plan: p.name })}
             </button>
           </div>
         );
@@ -79,9 +80,9 @@ export function PricingSection() {
     <section id="cene" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>Cene</p>
-          <h2 className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">Jedan prodat sajt plaća godinu dana.</h2>
-          <p className="mt-3 text-muted-fg" data-reveal>Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.</p>
+          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>{t("Cene")}</p>
+          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">{t("Jedan prodat sajt plaća godinu dana.")}</h2>
+          <p className="mt-3 text-muted-fg" data-reveal>{t("Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.")}</p>
         </div>
         <div className="mt-12"><PlanCards /></div>
       </div>
@@ -99,17 +100,18 @@ export function UpgradeModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [upgradeOpen, closeUpgrade]);
   if (upgradeOpen === null) return null;
-  const chose = upgradeOpen.startsWith("Izabrao si");
+  const chose = upgradeOpen.startsWith(t("Izabrao si {plan}", { plan: "" }).trim());
 
   return createPortal(
-    <div className="fade fixed inset-0 z-[55] flex items-center justify-center overflow-y-auto bg-black/65 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Planovi" onClick={closeUpgrade}>
+    <div className="fade fixed inset-0 z-[55] flex items-center justify-center overflow-y-auto bg-black/65 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={t("Planovi")} onClick={closeUpgrade}>
       <div className="pop relative my-auto w-full max-w-5xl rounded-[28px] border border-border bg-bg p-5 shadow-float sm:p-8" onClick={(e) => e.stopPropagation()}>
-        <button onClick={closeUpgrade} className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-xl text-muted-fg hover:bg-muted hover:text-fg" aria-label="Zatvori"><X className="size-5" /></button>
-        <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">{user ? `Tvoj plan: ${plan.name}` : "Planovi"}</p>
-        <h2 className="mt-1 pr-10 text-3xl font-extrabold sm:text-4xl">{upgradeOpen && !chose ? upgradeOpen : "Otključaj sve što FinderLead nađe"}</h2>
+        <button onClick={closeUpgrade} className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-xl text-muted-fg hover:bg-muted hover:text-fg" aria-label={t("Zatvori")}><X className="size-5" /></button>
+        <p className="text-sm font-bold tracking-[.14em] text-primary uppercase">{user ? t("Tvoj plan: {plan}", { plan: plan.name }) : t("Planovi")}</p>
+        <h2 className="mt-1 pr-10 text-3xl font-extrabold sm:text-4xl">{upgradeOpen && !chose ? upgradeOpen : t("Otključaj sve što FinderLead nađe")}</h2>
         {chose && (
           <div className="mt-5 rounded-2xl border border-primary/30 bg-primary-soft p-4 text-[15px]">
-            <b>{upgradeOpen}.</b> Online plaćanje karticom uključujemo uskoro. Do tada plan aktiviramo ručno{CONTACT ? <>: piši na <a className="font-semibold text-primary underline" href={`mailto:${CONTACT}?subject=${encodeURIComponent("FinderLead plan")}`}>{CONTACT}</a> sa emailom svog naloga ({user?.email}).</> : <>. Javi se administratoru sa emailom svog naloga ({user?.email}).</>}
+            <b>{upgradeOpen}.</b> {t("Online plaćanje karticom uključujemo uskoro. Do tada plan aktiviramo ručno.")}{" "}
+            {CONTACT ? <>{t("Piši na")} <a className="font-semibold text-primary underline" href={`mailto:${CONTACT}?subject=${encodeURIComponent("FinderLead plan")}`}>{CONTACT}</a> {t("sa emailom svog naloga ({email}).", { email: user?.email ?? "" })}</> : t("Javi se administratoru sa emailom svog naloga ({email}).", { email: user?.email ?? "" })}
           </div>
         )}
         <div className="mt-7"><PlanCards compact /></div>

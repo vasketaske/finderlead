@@ -7,12 +7,13 @@ import gsap from "gsap";
 import { initials, useAuth } from "@/lib/client";
 import { PLANS } from "@/lib/plans";
 import type { Gift } from "@/lib/types";
+import { getLang, t } from "@/lib/i18n";
 
 const COLORS = ["#2B8FE0", "#5AAEF3", "#FFFFFF", "#9FD0FF", "#F5C451", "#7CE3B5", "#FF8FB1"];
 const DAY = 86_400_000;
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const durationWords = (days: number) =>
-  days % 365 === 0 ? (days === 365 ? "godinu dana" : `${days / 365} godine`) : days % 30 === 0 ? (days === 30 ? "mesec dana" : `${days / 30} meseca`) : `${days} dana`;
+  days % 365 === 0 ? (days === 365 ? t("godinu dana") : t("{n} godine", { n: days / 365 })) : days % 30 === 0 ? (days === 30 ? t("mesec dana") : t("{n} meseca", { n: days / 30 })) : t("{n} dana", { n: days });
 
 /* ---------- tiny canvas confetti with gravity ---------- */
 type P = { x: number; y: number; vx: number; vy: number; r: number; vr: number; w: number; h: number; c: string; shape: 0 | 1 | 2; t: number; life: number };
@@ -106,7 +107,7 @@ export function GiftModal() {
   if (!gift) return null;
   const plan = PLANS[gift.plan] ?? PLANS.pro;
   const PlanIcon = gift.plan === "ultra" ? Crown : Sparkles;
-  const until = gift.days ? new Date(new Date(gift.createdAt).getTime() + gift.days * DAY).toLocaleDateString("sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).replace(/\.$/, "") : null;
+  const until = gift.days ? new Date(new Date(gift.createdAt).getTime() + gift.days * DAY).toLocaleDateString(getLang() === "en" ? "en-GB" : "sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).replace(/\.$/, "") : null;
 
   function open() {
     if (stage !== "closed") return;
@@ -144,7 +145,7 @@ export function GiftModal() {
   }
 
   return createPortal(
-    <div className="fade fixed inset-0 z-[70] grid place-items-center overflow-hidden bg-black/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Dobio si poklon"
+    <div className="fade fixed inset-0 z-[70] grid place-items-center overflow-hidden bg-black/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={t("Dobio si poklon")}
       onKeyDown={(e) => { if (e.key === "Enter" && stage === "closed") open(); }}>
       {/* spotlight from above */}
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[120vh] w-[70vw] -translate-x-1/2 opacity-70" style={{ background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(90,174,243,.16) 175deg, rgba(255,255,255,.10) 180deg, rgba(90,174,243,.16) 185deg, transparent 200deg)" }} />
@@ -163,12 +164,12 @@ export function GiftModal() {
         <div className="relative z-[1] flex flex-col items-center text-center text-white">
           <span data-gift-intro className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pr-4 pl-1.5 text-sm ring-1 ring-white/15">
             <span className="grid size-7 place-items-center rounded-full bg-white font-display text-xs font-bold text-black">{initials(gift.fromName)}</span>
-            <span>Od <b>{gift.fromName}</b></span>
+            <span>{t("Od")} <b>{gift.fromName}</b></span>
           </span>
-          <h2 data-gift-intro className="mt-5 max-w-md text-4xl font-extrabold sm:text-5xl">Stigao ti je poklon</h2>
-          <p data-gift-intro className="mt-2 text-white/60">Klikni na kutiju da ga otvoriš</p>
+          <h2 data-gift-intro className="mt-5 max-w-md text-4xl font-extrabold sm:text-5xl">{t("Stigao ti je poklon")}</h2>
+          <p data-gift-intro className="mt-2 text-white/60">{t("Klikni na kutiju da ga otvoriš")}</p>
 
-          <div ref={box} className="group relative mt-24 mb-10 size-52 cursor-pointer select-none" onClick={open} role="button" tabIndex={0} aria-label="Otvori poklon" onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); open(); } }}>
+          <div ref={box} className="group relative mt-24 mb-10 size-52 cursor-pointer select-none" onClick={open} role="button" tabIndex={0} aria-label={t("Otvori poklon")} onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); open(); } }}>
             <span aria-hidden className="hint-ring absolute inset-0 rounded-[2rem] border-2 border-[#5AAEF3]/60" />
             <div ref={glow} aria-hidden className="absolute inset-[-30%] rounded-full bg-[#5AAEF3] opacity-0 blur-3xl" />
             {/* lid + bow */}
@@ -189,9 +190,9 @@ export function GiftModal() {
           </div>
 
           <button data-gift-intro onClick={open} disabled={stage === "opening"} className="inline-flex h-14 cursor-pointer items-center gap-2 rounded-full bg-white px-9 font-display text-lg font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_50px_-10px_rgba(90,174,243,.8)] disabled:opacity-0">
-            <GiftIcon className="size-5" aria-hidden /> Otvori poklon
+            <GiftIcon className="size-5" aria-hidden /> {t("Otvori poklon")}
           </button>
-          <button data-gift-intro onClick={() => setGift(null)} className={`mt-4 cursor-pointer text-sm text-white/50 hover:text-white ${stage === "opening" ? "opacity-0" : ""}`}>Otvoriću kasnije</button>
+          <button data-gift-intro onClick={() => setGift(null)} className={`mt-4 cursor-pointer text-sm text-white/50 hover:text-white ${stage === "opening" ? "opacity-0" : ""}`}>{t("Otvoriću kasnije")}</button>
         </div>
       ) : (
         <div ref={card} className="ring-anim relative z-[1] max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[32px] bg-[#0B0B0C] text-white shadow-[0_40px_120px_-30px_rgba(43,143,224,.7)]">
@@ -199,10 +200,10 @@ export function GiftModal() {
           <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-[#2B8FE0]/40 blur-3xl" />
           <div className="relative px-7 pt-9 pb-7 text-center sm:px-10">
             <span data-gift-icon className="mx-auto grid size-20 place-items-center rounded-3xl bg-white text-black shadow-[0_0_60px_-5px_rgba(90,174,243,.9)]"><PlanIcon className="size-10" aria-hidden /></span>
-            <p data-gift-item className="mt-6 text-sm font-bold tracking-[.18em] text-[#5AAEF3] uppercase">Dobio si</p>
+            <p data-gift-item className="mt-6 text-sm font-bold tracking-[.18em] text-[#5AAEF3] uppercase">{t("Dobio si")}</p>
             <h2 data-gift-item className="shimmer-text mt-1 font-display text-6xl leading-none font-extrabold sm:text-7xl">{plan.name}</h2>
             <p data-gift-item className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-base font-semibold ring-1 ring-white/15">
-              {gift.days === null ? <>zauvek · bez roka trajanja</> : <><span className="tabular-nums">{daysShown}</span> {gift.days % 30 === 0 || gift.days % 365 === 0 ? `dana (${durationWords(gift.days)})` : "dana"}</>}
+              {gift.days === null ? <>{t("zauvek · bez roka trajanja")}</> : <><span className="tabular-nums">{daysShown}</span> {gift.days % 30 === 0 || gift.days % 365 === 0 ? t("dana ({d})", { d: durationWords(gift.days) }) : t("dana")}</>}
             </p>
 
             {gift.message ? (
@@ -211,7 +212,7 @@ export function GiftModal() {
                 <figcaption className="font-hand mt-1 text-2xl text-[#5AAEF3]">— {gift.fromName}</figcaption>
               </figure>
             ) : (
-              <p data-gift-item className="font-hand mt-7 text-3xl text-white/90">Poklon od {gift.fromName}</p>
+              <p data-gift-item className="font-hand mt-7 text-3xl text-white/90">{t("Poklon od {name}", { name: gift.fromName })}</p>
             )}
 
             <ul className="mt-7 grid gap-2 text-left text-sm sm:grid-cols-2">
@@ -223,9 +224,9 @@ export function GiftModal() {
             </ul>
 
             <button data-gift-item onClick={done} className="mt-8 inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-white font-display text-lg font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_50px_-10px_rgba(90,174,243,.8)]">
-              Počni da koristiš {plan.name}
+              {t("Počni da koristiš {plan}", { plan: plan.name })}
             </button>
-            {until && <p data-gift-item className="mt-3 text-xs text-white/45">Važi do {until}</p>}
+            {until && <p data-gift-item className="mt-3 text-xs text-white/45">{t("Važi do {date}", { date: until })}</p>}
           </div>
         </div>
       )}

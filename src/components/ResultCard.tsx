@@ -4,6 +4,7 @@ import { Bookmark, BookmarkCheck, Lock, MapPin, Phone } from "lucide-react";
 import { InitialsTile, ScoreRing, Stars } from "./ui";
 import { leadScore, type Business } from "@/lib/types";
 import { useAuth } from "@/lib/client";
+import { t } from "@/lib/i18n";
 
 export function ResultCard({ b, active, onSelect }: { b: Business; active: boolean; onSelect: () => void }) {
   const { isSaved, saveLead, requireAuth } = useAuth();
@@ -23,7 +24,7 @@ export function ResultCard({ b, active, onSelect }: { b: Business; active: boole
               <span className="inline-flex items-center gap-1.5"><Stars value={b.rating} size={13} /><b className="tabular-nums">{b.rating}</b><span className="text-muted-fg tabular-nums">({b.reviewCount})</span></span>
             )}
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">
-              <span className="size-1.5 rounded-full bg-primary" /> Nema sajt
+              <span className="size-1.5 rounded-full bg-primary" /> {t("Nema sajt")}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-fg">
@@ -37,7 +38,7 @@ export function ResultCard({ b, active, onSelect }: { b: Business; active: boole
       </div>
       <button onClick={() => requireAuth(() => saveLead(b))} disabled={saved}
         className={`absolute right-3 bottom-3 grid size-10 cursor-pointer place-items-center rounded-xl transition ${saved ? "bg-fg text-bg" : "text-muted-fg hover:bg-muted hover:text-fg"}`}
-        aria-label={saved ? "Sačuvano u lidove" : `Sačuvaj ${b.name} u lidove`} title={saved ? "Sačuvano" : "Sačuvaj lid"}>
+        aria-label={saved ? t("Sačuvano u lidove") : t("Sačuvaj {name} u lidove", { name: b.name })} title={saved ? t("Sačuvano") : t("Sačuvaj lid")}>
         {saved ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
       </button>
     </div>
@@ -54,15 +55,15 @@ export function LockedCard({ b, onUnlock }: { b: Business; onUnlock: () => void 
           <p className="text-lg font-bold">Skriveni biznis {b.category}</p>
           <p className="text-sm text-muted-fg">{b.category}</p>
           <div className="mt-2 flex items-center gap-2 text-sm"><Stars value={b.rating ?? 5} size={13} /><b>{b.rating ?? "–"}</b><span className="text-muted-fg">({b.reviewCount ?? 0})</span></div>
-          <p className="mt-2 text-[13px] text-muted-fg">Ulica i broj, grad · +381 6x xxx xxxx</p>
+          <p className="mt-2 text-[13px] text-muted-fg">{t("Ulica i broj, grad · +381 6x xxx xxxx")}</p>
         </div>
       </div>
       <div className="absolute inset-0 flex items-center justify-between gap-3 bg-gradient-to-r from-card/30 via-card/70 to-card/95 px-4">
         <span className="hidden items-center gap-2 text-sm font-semibold text-muted-fg sm:inline-flex">
-          <span className="inline-flex"><Stars value={b.rating ?? 0} size={12} /></span>{b.rating ?? "–"} · {b.reviewCount ?? 0} recenzija
+          <span className="inline-flex"><Stars value={b.rating ?? 0} size={12} /></span>{b.rating ?? "–"} · {t("{n} recenzija", { n: b.reviewCount ?? 0 })}
         </span>
         <span className="ml-auto inline-flex h-10 items-center gap-2 rounded-xl bg-fg px-4 text-sm font-bold text-bg transition group-hover:shadow-[var(--glow)]">
-          <Lock className="size-4" aria-hidden /> Otključaj u Pro
+          <Lock className="size-4" aria-hidden /> {t("Otključaj u Pro")}
         </span>
       </div>
     </button>

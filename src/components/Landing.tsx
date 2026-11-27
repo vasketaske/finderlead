@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ArrowRight, Check, Globe, Lock, Radar, Star } from "lucide-react";
 import { Logo, LogoMark } from "./Logo";
 import { Magnetic, gsap, useGSAP } from "./motion";
+import { t, getLang } from "@/lib/i18n";
 
 const scrollToSearch = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -13,10 +14,10 @@ const scrollToSearch = () => {
 /* ---------------- numbers band ---------------- */
 export function StatsBand() {
   const stats = [
-    { n: 60, suffix: "", label: "mesta pregledamo u jednom skenu" },
-    { n: 12, suffix: "", label: "delatnosti, od kafana do advokata" },
-    { n: 1, suffix: " klik", label: "od biznisa do gotovog sajta" },
-    { n: 0, suffix: " linija", label: "koda koje moraš da napišeš" },
+    { n: 60, suffix: "", label: t("mesta pregledamo u jednom skenu") },
+    { n: 12, suffix: "", label: t("delatnosti, od kafana do advokata") },
+    { n: 1, suffix: t(" klik"), label: t("od biznisa do gotovog sajta") },
+    { n: 0, suffix: t(" linija"), label: t("koda koje moraš da napišeš") },
   ];
   return (
     <section className="relative overflow-hidden border-b border-border bg-[#0B0B0C] text-white">
@@ -66,13 +67,13 @@ function LeadsMock() {
           <span className="grid size-11 place-items-center rounded-xl bg-fg font-display text-sm font-bold text-bg">{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{n}</p>
-            <p className="flex items-center gap-1 text-xs text-muted-fg"><Star className="size-3.5 fill-amber-400 text-amber-400" />{r} · {c} · <span className="font-bold text-primary">Nema sajt</span></p>
+            <p className="flex items-center gap-1 text-xs text-muted-fg"><Star className="size-3.5 fill-amber-400 text-amber-400" />{r} · {c} · <span className="font-bold text-primary">{t("Nema sajt")}</span></p>
           </div>
           <span className="grid size-11 place-items-center rounded-full border-[3px] border-fg font-display text-xs font-extrabold">{s}</span>
         </div>
       ))}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4" style={{ transform: "translateX(42px)" }}>
-        <div className="blur-[5px]"><p className="font-bold">Skriveni biznis</p><p className="text-xs text-muted-fg">★ 4.8 · 120</p></div>
+        <div className="blur-[5px]"><p className="font-bold">{t("Skriveni biznis")}</p><p className="text-xs text-muted-fg">★ 4.8 · 120</p></div>
         <span className="absolute inset-y-0 right-3 my-auto inline-flex h-9 items-center gap-1.5 rounded-xl bg-fg px-3 text-xs font-bold text-bg"><Lock className="size-3.5" /> Pro</span>
       </div>
     </div>
@@ -90,12 +91,12 @@ function SiteMock() {
         <div className="relative h-56 bg-gradient-to-br from-[#0E7490] to-[#083344] p-6 text-white">
           <p className="text-xs opacity-80">★★★★★ 4.8 · 233 recenzije</p>
           <p className="mt-3 font-display text-3xl leading-tight font-extrabold">Osmeh koji<br />traje ceo život</p>
-          <span className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0E7490]">Pozovi</span>
+          <span className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0E7490]">{t("Pozovi")}</span>
         </div>
         <div className="grid grid-cols-3 gap-2 p-3">{[0, 1, 2].map((i) => <div key={i} className="h-14 rounded-lg bg-muted" />)}</div>
       </div>
       <div className="relative -mt-6 ml-auto w-fit rounded-2xl border border-success/30 bg-card px-4 py-3 shadow-float">
-        <p className="flex items-center gap-2 text-sm font-bold"><span className="grid size-6 place-items-center rounded-full bg-success text-white"><Check className="size-3.5" /></span> Sajt je online</p>
+        <p className="flex items-center gap-2 text-sm font-bold"><span className="grid size-6 place-items-center rounded-full bg-success text-white"><Check className="size-3.5" /></span> {t("Sajt je online")}</p>
       </div>
     </div>
   );
@@ -106,9 +107,9 @@ export function HowItWorksPinned() {
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const steps = [
-    { icon: Radar, t: "Skeniraj kraj", d: "Izaberi delatnost i grad. FinderLead pregleda do 60 biznisa sa Google Maps, samo u tom gradu i samo te delatnosti.", mock: <ScanMock /> },
-    { icon: Star, t: "Izaberi mete", d: "Ostaju samo oni bez sajta, rangirani po skoru. Više recenzija i bolja ocena znače klijenta koji ima novca i razloga da kupi.", mock: <LeadsMock /> },
-    { icon: Globe, t: "Objavi im sajt", d: "Jednim klikom gotov sajt sa njihovim podacima. Doteraj ga u editoru, objavi i pošalji vlasniku link pre prvog poziva.", mock: <SiteMock /> },
+    { icon: Radar, t: t("Skeniraj kraj"), d: t("Izaberi delatnost i grad. FinderLead pregleda do 60 biznisa sa Google Maps, samo u tom gradu i samo te delatnosti."), mock: <ScanMock /> },
+    { icon: Star, t: t("Izaberi mete"), d: t("Ostaju samo oni bez sajta, rangirani po skoru. Više recenzija i bolja ocena znače klijenta koji ima novca i razloga da kupi."), mock: <LeadsMock /> },
+    { icon: Globe, t: t("Objavi im sajt"), d: t("Jednim klikom gotov sajt sa njihovim podacima. Doteraj ga u editoru, objavi i pošalji vlasniku link pre prvog poziva."), mock: <SiteMock /> },
   ];
 
   useGSAP(() => {
@@ -132,12 +133,12 @@ export function HowItWorksPinned() {
       <div aria-hidden className="gridlines pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000,transparent)]" />
       <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pt-24 sm:px-6 lg:pt-28">
         <div>
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>Kako radi</p>
-          <h2 className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">Od mape do klijenta.</h2>
+          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>{t("Kako radi")}</p>
+          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">{t("Od mape do klijenta.")}</h2>
         </div>
         <div className="hidden w-48 lg:block">
           <div className="h-1 overflow-hidden rounded-full bg-muted"><div ref={bar} className="h-full origin-left rounded-full bg-fg" /></div>
-          <p className="mt-2 text-right text-xs font-semibold text-muted-fg">Skroluj</p>
+          <p className="mt-2 text-right text-xs font-semibold text-muted-fg">{t("Skroluj")}</p>
         </div>
       </div>
       <div ref={track} className="relative flex flex-col gap-6 px-4 py-12 sm:px-6 lg:w-max lg:flex-row lg:gap-8 lg:py-14 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
@@ -171,12 +172,12 @@ export function FinalCta() {
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(500px circle at var(--cx, 70%) var(--cy, 30%), rgba(43,143,224,.28), transparent 60%)" }} />
       <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-28 text-white/[.05]" data-parallax="0.25"><LogoMark size={520} /></div>
       <div className="relative mx-auto max-w-7xl px-4 py-32 sm:px-6 sm:py-40">
-        <h2 className="max-w-4xl text-5xl leading-[0.95] font-extrabold sm:text-8xl" data-split="scroll">Sledeći klijent je već na mapi.</h2>
-        <p className="mt-6 max-w-xl text-lg text-white/65" data-reveal>Samo još ne zna da mu treba sajt. Skeniraj svoj grad za 10 sekundi i pošalji mu ga pre svih ostalih.</p>
+        <h2 key={getLang()} className="max-w-4xl text-5xl leading-[0.95] font-extrabold sm:text-8xl" data-split="scroll">{t("Sledeći klijent je već na mapi.")}</h2>
+        <p className="mt-6 max-w-xl text-lg text-white/65" data-reveal>{t("Samo još ne zna da mu treba sajt. Skeniraj svoj grad za 10 sekundi i pošalji mu ga pre svih ostalih.")}</p>
         <div className="mt-10" data-reveal data-delay="0.15">
           <Magnetic strength={0.35}>
             <button onClick={scrollToSearch} className="group inline-flex h-16 cursor-pointer items-center gap-3 rounded-full bg-white px-9 font-display text-lg font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_20px_60px_-12px_rgba(90,174,243,.8)]">
-              Skeniraj besplatno <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
+              {t("Skeniraj besplatno")} <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
             </button>
           </Magnetic>
         </div>
@@ -187,7 +188,7 @@ export function FinalCta() {
 
 /* ---------------- footer ---------------- */
 export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
-  const links: [string, string][] = [["pretraga", "Pretraga"], ["kako-radi", "Kako radi"], ["primeri", "Primeri sajtova"], ["cene", "Cene"], ["pitanja", "Pitanja"]];
+  const links: [string, string][] = [["pretraga", t("Pretraga")], ["kako-radi", t("Kako radi")], ["primeri", t("Primeri sajtova")], ["cene", t("Cene")], ["pitanja", t("Pitanja")]];
   return (
     <footer className="relative overflow-hidden border-t border-border bg-card">
       {/* big wordmark sits behind the footer text as a watermark */}
@@ -197,17 +198,17 @@ export function BigFooter({ onNav }: { onNav: (id: string) => void }) {
       <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 pt-24 pb-14 sm:px-6 sm:pt-32 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo height={34} className="text-fg" />
-          <p className="mt-4 max-w-sm text-muted-fg">Pronalazi lokalne biznise bez sajta na Google Maps i pravi im sajt za par sekundi.</p>
+          <p className="mt-4 max-w-sm text-muted-fg">{t("Pronalazi lokalne biznise bez sajta na Google Maps i pravi im sajt za par sekundi.")}</p>
         </div>
-        <nav aria-label="Footer">
-          <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">Proizvod</p>
+        <nav aria-label={t("Footer")}>
+          <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">{t("Proizvod")}</p>
           <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:block sm:space-y-2.5">
-            {links.map(([id, label]) => <li key={id}><button onClick={() => onNav(id)} className="cursor-pointer font-medium hover:text-primary">{label}</button></li>)}
+            {links.map(([id, label]) => <li key={id}><button onClick={() => onNav(id)} className="cursor-pointer font-medium hover:text-primary">{t(label)}</button></li>)}
           </ul>
         </nav>
         <div>
-          <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">Podaci</p>
-          <p className="mt-4 text-sm leading-relaxed text-muted-fg">Biznisi, ocene i radno vreme dolaze iz Google Maps Platform u trenutku pretrage.</p>
+          <p className="text-xs font-bold tracking-[.14em] text-muted-fg uppercase">{t("Podaci")}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-fg">{t("Biznisi, ocene i radno vreme dolaze iz Google Maps Platform u trenutku pretrage.")}</p>
         </div>
       </div>
       <div className="relative z-10 border-t border-border">

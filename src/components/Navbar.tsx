@@ -3,23 +3,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, CreditCard, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Palette, ShieldCheck, Sun, UserRound, X } from "lucide-react";
 import { RoleBadge } from "./Dashboard";
+import { LangSwitch } from "./LangSwitch";
 import { Logo, LogoMark } from "./Logo";
 import { initials, useAuth } from "@/lib/client";
 import { useTheme } from "@/lib/theme";
+import { t } from "@/lib/i18n";
 
 export type View = "search" | "dashboard" | "admin" | "settings";
 export type OpenSettings = (tab: "profil" | "bezbednost" | "plan" | "izgled") => void;
 
 type Item = { id: string; label: string; section?: string; view: View };
 const ITEMS: Item[] = [
-  { id: "pretraga", label: "Pretraga", section: "pretraga", view: "search" },
-  { id: "kako-radi", label: "Kako radi", section: "kako-radi", view: "search" },
-  { id: "primeri", label: "Primeri", section: "primeri", view: "search" },
-  { id: "cene", label: "Cene", section: "cene", view: "search" },
-  { id: "pitanja", label: "Pitanja", section: "pitanja", view: "search" },
+  { id: "pretraga", label: t("Pretraga"), section: "pretraga", view: "search" },
+  { id: "kako-radi", label: t("Kako radi"), section: "kako-radi", view: "search" },
+  { id: "primeri", label: t("Primeri"), section: "primeri", view: "search" },
+  { id: "cene", label: t("Cene"), section: "cene", view: "search" },
+  { id: "pitanja", label: t("Pitanja"), section: "pitanja", view: "search" },
   { id: "dashboard", label: "Dashboard", view: "dashboard" },
 ];
-const ADMIN_ITEM: Item = { id: "admin", label: "Dev panel", view: "admin" };
+const ADMIN_ITEM: Item = { id: "admin", label: t("Dev panel"), view: "admin" };
 
 export function Navbar({ view, setView, openSettings }: { view: View; setView: (v: View) => void; openSettings: OpenSettings }) {
   const { user, ready, leads, openAuth, logout, plan, openUpgrade, isStaff } = useAuth();
@@ -94,8 +96,8 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
       {/* Clear at the top (part of the landing page); once you scroll, a single hairline separates it */}
       <div className={`relative border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${scrolled || menu ? "border-border backdrop-blur-xl" : "border-transparent"}`}
         style={{ background: scrolled || menu ? "var(--nav-bg)" : "transparent" }}>
-        <nav aria-label="Glavna navigacija" className="relative mx-auto grid h-20 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-6">
-          <button onClick={() => go(ITEMS[0])} className="flex cursor-pointer items-center text-fg" aria-label="FinderLead početna">
+        <nav aria-label={t("Glavna navigacija")} className="relative mx-auto grid h-20 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-6">
+          <button onClick={() => go(ITEMS[0])} className="flex cursor-pointer items-center text-fg" aria-label={t("FinderLead početna")}>
             <LogoMark size={30} className="sm:hidden" />
             <Logo height={30} className="hidden sm:block" />
           </button>
@@ -109,7 +111,7 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
                 return (
                   <button key={item.id} ref={(el) => { refs.current[item.id] = el; }} onClick={() => go(item)} aria-current={on ? "page" : undefined}
                     className={`relative z-10 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-6 text-[15px] font-medium whitespace-nowrap transition-colors duration-300 xl:px-7 ${on ? "text-fg" : "text-muted-fg hover:text-fg"}`}>
-                    {item.label}
+                    {t(item.label)}
                     {badge ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-[11px] leading-none font-bold text-white tabular-nums">{badge}</span> : null}
                   </button>
                 );
@@ -118,20 +120,21 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
           </div>
 
           <div className="col-start-3 flex items-center justify-end gap-2">
-            <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? "Uključi svetlu temu" : "Uključi tamnu temu"} title={theme === "dark" ? "Svetla tema" : "Tamna tema"}>
+            <LangSwitch className="hidden sm:flex" />
+            <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? t("Uključi svetlu temu") : t("Uključi tamnu temu")} title={theme === "dark" ? t("Svetla tema") : t("Tamna tema")}>
               <span className="grid size-10 place-items-center text-fg">{theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</span>
             </button>
             {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(ITEMS[ITEMS.length - 1])} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
               <>
-                <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">Prijava</button>
+                <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">{t("Prijava")}</button>
                 <button onClick={() => openAuth("register")} className="ring-btn cursor-pointer">
                   <span className="flex h-10 items-center px-5 text-[15px] font-medium text-fg sm:px-7">
-                    <span className="hidden sm:inline">Napravi nalog</span><span className="sm:hidden">Nalog</span>
+                    <span className="hidden sm:inline">{t("Napravi nalog")}</span><span className="sm:hidden">{t("Nalog")}</span>
                   </span>
                 </button>
               </>
             )}
-            <button onClick={() => setMenu((m) => !m)} className="ring-btn cursor-pointer lg:hidden" aria-expanded={menu} aria-label={menu ? "Zatvori meni" : "Otvori meni"}>
+            <button onClick={() => setMenu((m) => !m)} className="ring-btn cursor-pointer lg:hidden" aria-expanded={menu} aria-label={menu ? t("Zatvori meni") : t("Otvori meni")}>
               <span className="grid size-10 place-items-center text-fg">{menu ? <X className="size-5" /> : <Menu className="size-5" />}</span>
             </button>
           </div>
@@ -142,11 +145,12 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
         <div className="pop absolute inset-x-3 top-[calc(100%+8px)] rounded-3xl border border-border bg-card p-2 shadow-float lg:hidden">
           {items.map((item) => (
             <button key={item.id} onClick={() => go(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl px-4 text-left text-[15px] font-semibold transition ${active === item.id ? "seg-pill" : "hover:bg-muted"}`}>
-              {item.label}
+              {t(item.label)}
               {item.view === "dashboard" && user && leads.length ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">{leads.length}</span> : null}
             </button>
           ))}
-          {!user && <button onClick={() => { setMenu(false); openAuth("login"); }} className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-border font-semibold md:hidden">Prijava</button>}
+          <div className="mt-1 flex items-center justify-between rounded-2xl px-4 py-2 sm:hidden"><span className="text-sm font-semibold text-muted-fg">{t("Jezik")}</span><LangSwitch /></div>
+          {!user && <button onClick={() => { setMenu(false); openAuth("login"); }} className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-border font-semibold md:hidden">{t("Prijava")}</button>}
         </div>
       )}
     </header>
@@ -167,12 +171,12 @@ function UserMenu({ onLogout, onDashboard, onAdmin, onSettings, onUpgrade }: { o
   if (!user) return null;
   const close = (fn: () => void) => () => { fn(); setOpen(false); };
   const items: { icon: typeof LogOut; label: string; desc: string; onClick: () => void; accent?: boolean }[] = [
-    { icon: LayoutDashboard, label: "Dashboard", desc: "Lidovi, sajtovi i statistika", onClick: close(onDashboard) },
-    { icon: UserRound, label: "Profil", desc: "Ime, email i nalog", onClick: close(() => onSettings("profil")) },
-    { icon: CreditCard, label: "Plan i naplata", desc: `${plan.name}${user.planExpiresAt ? " · sa rokom" : ""}`, onClick: close(() => onSettings("plan")) },
-    { icon: KeyRound, label: "Bezbednost", desc: "Promena lozinke", onClick: close(() => onSettings("bezbednost")) },
-    { icon: Palette, label: "Izgled", desc: "Svetla, tamna ili kao uređaj", onClick: close(() => onSettings("izgled")) },
-    ...(onAdmin ? [{ icon: ShieldCheck, label: "Dev panel", desc: "Korisnici, pokloni, naplata", onClick: close(onAdmin), accent: true }] : []),
+    { icon: LayoutDashboard, label: t("Dashboard"), desc: t("Lidovi, sajtovi i statistika"), onClick: close(onDashboard) },
+    { icon: UserRound, label: t("Profil"), desc: t("Ime, email i nalog"), onClick: close(() => onSettings("profil")) },
+    { icon: CreditCard, label: t("Plan i naplata"), desc: `${plan.name}${user.planExpiresAt ? t(" · sa rokom") : ""}`, onClick: close(() => onSettings("plan")) },
+    { icon: KeyRound, label: t("Bezbednost"), desc: t("Promena lozinke"), onClick: close(() => onSettings("bezbednost")) },
+    { icon: Palette, label: t("Izgled"), desc: t("Svetla, tamna ili kao uređaj"), onClick: close(() => onSettings("izgled")) },
+    ...(onAdmin ? [{ icon: ShieldCheck, label: t("Dev panel"), desc: t("Korisnici, pokloni, naplata"), onClick: close(onAdmin), accent: true }] : []),
   ];
 
   return (
@@ -197,8 +201,8 @@ function UserMenu({ onLogout, onDashboard, onAdmin, onSettings, onUpgrade }: { o
               </div>
             </div>
             <div className="relative mt-4 flex items-center justify-between rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
-              <span className="text-sm">Plan: <b>{plan.name}</b></span>
-              {onUpgrade ? <button onClick={close(onUpgrade)} className="cursor-pointer rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-black">Nadogradi</button> : <span className="text-xs font-semibold text-[#5AAEF3]">Sve otključano</span>}
+              <span className="text-sm">{t("Plan:")} <b>{plan.name}</b></span>
+              {onUpgrade ? <button onClick={close(onUpgrade)} className="cursor-pointer rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-black">{t("Nadogradi")}</button> : <span className="text-xs font-semibold text-[#5AAEF3]">{t("Sve otključano")}</span>}
             </div>
           </div>
           <div className="p-2">
@@ -210,7 +214,7 @@ function UserMenu({ onLogout, onDashboard, onAdmin, onSettings, onUpgrade }: { o
             ))}
             <div className="my-1.5 h-px bg-border" />
             <button role="menuitem" onClick={close(onLogout)} className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft">
-              <span className="grid size-9 place-items-center"><LogOut className="size-[18px]" aria-hidden /></span>Odjavi se
+              <span className="grid size-9 place-items-center"><LogOut className="size-[18px]" aria-hidden /></span>{t("Odjavi se")}
             </button>
           </div>
         </div>
