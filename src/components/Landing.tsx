@@ -124,7 +124,10 @@ export function HowItWorksPinned() {
     return () => mm.revert();
   }, { scope: section });
 
+  // The outer div is owned by React; GSAP wraps only the inner section in its pin spacer,
+  // so React can still insert siblings (e.g. search results) before this block.
   return (
+    <div>
     <section id="kako-radi" ref={section} className="relative overflow-hidden border-b border-border lg:h-screen">
       <div aria-hidden className="gridlines pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000,transparent)]" />
       <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pt-24 sm:px-6 lg:pt-28">
@@ -154,6 +157,7 @@ export function HowItWorksPinned() {
         <div className="hidden w-[10vw] shrink-0 lg:block" aria-hidden />
       </div>
     </section>
+    </div>
   );
 }
 
