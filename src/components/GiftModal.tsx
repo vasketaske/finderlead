@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, Crown, Gift as GiftIcon, Sparkles } from "lucide-react";
 import gsap from "gsap";
 import { initials, useAuth } from "@/lib/client";
-import { PLANS } from "@/lib/plans";
+import { PLANS, liveFeatures } from "@/lib/plans";
 import type { Gift } from "@/lib/types";
 import { getLang, t } from "@/lib/i18n";
 
@@ -113,6 +113,8 @@ export function GiftModal() {
 
   if (!gift) return null;
   const plan = PLANS[gift.plan] ?? PLANS.pro;
+  const live = liveFeatures(plan);
+  const giftFeatures = live.slice(0, Math.min(6, live.length - (live.length % 2)));
   const PlanIcon = gift.plan === "ultra" ? Crown : Sparkles;
   const until = gift.days ? new Date(new Date(gift.createdAt).getTime() + gift.days * DAY).toLocaleDateString(getLang() === "en" ? "en-GB" : "sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).replace(/\.$/, "") : null;
 
@@ -223,9 +225,9 @@ export function GiftModal() {
             )}
 
             <ul className="mt-7 grid gap-2 text-left text-sm sm:grid-cols-2">
-              {plan.features.slice(0, Math.min(6, plan.features.length - (plan.features.length % 2))).map((f) => (
+              {giftFeatures.map((f) => (
                 <li data-gift-item key={f} className="flex items-start gap-2 rounded-xl bg-white/[.05] px-3 py-2.5 ring-1 ring-white/10">
-                  <Check className="mt-0.5 size-4 shrink-0 text-[#5AAEF3]" aria-hidden />{f}
+                  <Check className="mt-0.5 size-4 shrink-0 text-[#5AAEF3]" aria-hidden />{t(f)}
                 </li>
               ))}
             </ul>

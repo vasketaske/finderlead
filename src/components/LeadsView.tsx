@@ -1,12 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { BookmarkPlus, ExternalLink, Lock, Phone, Radar, Trash2 } from "lucide-react";
+import { BookmarkPlus, Download, ExternalLink, Lock, Phone, Radar, Trash2 } from "lucide-react";
 import { InitialsTile, ScoreRing } from "./ui";
 import { PublishedSites } from "./PublishedSites";
 import { useAuth } from "@/lib/client";
-import { LEAD_STATUSES, leadScore, type LeadStatus } from "@/lib/types";
+import { LEAD_STATUSES, leadScore, type LeadStatus, type SavedLead } from "@/lib/types";
 import { t } from "@/lib/i18n";
+
+/** Saved leads as a CSV file (UTF-8 with BOM so Excel shows č/ć/š/ž correctly). */
+function exportCsv(leads: SavedLead[]) {
+  const cols: [string, (l: SavedLead) => unknown][] = [
+    [t("Naziv"), (l) => l.name], [t("Delatnost"), (l) => t(l.category)], [t("Adresa"), (l) => l.address], [t("Telefon"), (l) => l.phone],
+    [t("Ocena"), (l) => l.rating], [t("Recenzije"), (l) => l.reviewCount], [t("Skor"), (l) => leadScore(l)],
+    [t("Status"), (l) => t(LEAD_STATUSES.find((x) => x.id === l.status)?.label ?? l.status)], [t("Beleška"), (l) => l.note], ["Google Maps", (l) => l.mapsUrl], [t("Sačuvano"), (l) => l.savedAt.slice(0, 10)],
+  ];
+  const cell = (v: unknown) => { const x = v == null ? "" : String(v); return /[",\n\r;]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+  const csv = [cols.map(([h]) => cell(h)).join(","), ...leads.map((l) => cols.map(([, f]) => cell(f(l))).join(","))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `finderlead-lidovi-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 const STATUS_BAR: Record<LeadStatus, string> = { new: "#2563EB", contacted: "#F59E0B", offer: "#8B5CF6", won: "#16A34A", lost: "#94A3B8" };
 
@@ -15,7 +31,7 @@ const STATUS_STYLE: Record<LeadStatus, string> = {
 };
 
 export function LeadsView({ onSearch, embedded = false }: { onSearch: () => void; embedded?: boolean }) {
-  const { user, ready, leads, openAuth, updateLead, removeLead } = useAuth();
+  const { user, ready, leads, openAuth, updateLead, removeLead, plan, openUpgrade } = useAuth();
   const [filter, setFilter] = useState<LeadStatus | "all">("all");
 
   if (!ready) return <div className="h-64 animate-pulse rounded-3xl bg-card" />;
@@ -57,9 +73,14 @@ export function LeadsView({ onSearch, embedded = false }: { onSearch: () => void
         <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden>
           {LEAD_STATUSES.map((s) => counts[s.id] > 0 && <div key={s.id} style={{ width: `${(counts[s.id] / total) * 100}%`, background: STATUS_BAR[s.id] }} />)}
         </div>
-        <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={t("Filter po statusu")}>
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="tablist" aria-label={t("Filter po statusu")}>
           <FilterChip active={filter === "all"} onClick={() => setFilter("all")} label="Svi" count={leads.length} />
           {LEAD_STATUSES.map((s) => <FilterChip key={s.id} active={filter === s.id} onClick={() => setFilter(s.id)} label={t(s.label)} count={counts[s.id]} dot={STATUS_BAR[s.id]} />)}
+          {leads.length > 0 && (
+            <button onClick={() => (plan.id === "free" ? openUpgrade(t("CSV izvoz je u Pro i Ultra planu")) : exportCsv(shown))} className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold transition hover:bg-muted">
+              {plan.id === "free" ? <Lock className="size-3.5" aria-hidden /> : <Download className="size-3.5" aria-hidden />} {t("Izvezi CSV")}
+            </button>
+          )}
         </div>
       </div>
 

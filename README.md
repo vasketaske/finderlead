@@ -77,13 +77,14 @@ U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli sam
 
 ## Planovi (Free / Pro / Ultra)
 
-| | Free | Pro $4.99 | Ultra $9.99 |
+| | Free | Pro $24.99 | Ultra $64.99 |
 |---|---|---|---|
-| Otključani lidovi po skenu | 3 | 20 | svi |
+| Otključani lidovi po skenu | 3 | svi | svi |
 | Editor sajta + preuzimanje | – | ✓ | ✓ |
-| Objavljeni sajtovi (`/s/ime-sajta`) | – | 3 | neograničeno |
+| Objavljeni sajtovi (`/s/ime-sajta`) | – | 25 | 100 |
+| CSV izvoz sačuvanih lidova | – | ✓ | ✓ |
 
-- Limiti su u `src/lib/plans.ts`. Zaključani lidovi se šalju bez imena, adrese i telefona (`src/lib/gate.ts`).
+- Limiti su u `src/lib/plans.ts`. Stavke u `soon` se na sajtu prikazuju sa oznakom „uskoro“ dok se ne naprave. Zaključani lidovi se šalju bez imena, adrese i telefona (`src/lib/gate.ts`).
 - **Nadogradnja baze:** pokreni `supabase/migrations/002_plans_and_sites.sql` u Supabase SQL Editoru (dodaje kolonu `plan` i tabelu `sites`).
 - **Tvoj nalog = Ultra:** u Vercel dodaj `ADMIN_EMAILS=tvoj@email.com`.
 - **Ručna aktivacija plana:** Supabase → Table Editor → `users` → kolona `plan` → upiši `pro` ili `ultra`.
@@ -97,7 +98,7 @@ U Google Cloud → Credentials → tvoj ključ → API restrictions: dozvoli sam
 ## Naplata (Paddle)
 Paddle je „merchant of record“: naplaćuje kupcu, sam rešava PDV za kupce iz celog sveta i isplaćuje tebi (Srbija je podržana). Nema mesečne pretplate, uzima procenat po prodaji.
 1. Napravi nalog na paddle.com (za probu prvo sandbox-vendors.paddle.com: isto, ali sa test karticama).
-2. **Catalog → Products:** proizvod **FinderLead Pro** sa mesečnom cenom **$4.99** i **FinderLead Ultra** sa **$9.99**. Kopiraj **Price ID** (`pri_…`) obe cene.
+2. **Catalog → Products:** proizvod **FinderLead Pro** sa mesečnom cenom **$24.99** i **FinderLead Ultra** sa **$64.99**. Kopiraj **Price ID** (`pri_…`) obe cene.
 3. **Checkout → Checkout settings:** za *Default payment link* upiši adresu sajta (npr. `https://finderlead.vercel.app`). Domen mora biti odobren u **Checkout → Website approval**.
 4. **Developer tools → Authentication:** napravi **Client-side token** (`live_…` ili `test_…`) i **API key** (`pdl_…`).
 5. **Developer tools → Notifications → New destination:** URL `https://TVOJ-DOMEN/api/billing/webhook`, izaberi sve `subscription.*` događaje, sačuvaj i kopiraj **Secret key**.

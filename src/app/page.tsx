@@ -352,7 +352,7 @@ function LockBanner({ shown, total, plan }: { shown: number; total: number; plan
         </div>
         <div>
           <p className="font-display text-lg font-bold">{t("Vidiš {shown} od {total} biznisa bez sajta", { shown, total })}</p>
-          <p className="text-sm text-white/65">{plan === "free" ? t("Free plan otključava 3 lida po skenu. Pro otključava 20, Ultra sve.") : t("Pro plan otključava 20 lidova po skenu. Ultra otključava sve.")}</p>
+          <p className="text-sm text-white/65">{t("Free plan otključava 3 lida po skenu. Pro i Ultra otključavaju sve.")}</p>
         </div>
       </div>
       <button onClick={() => openUpgrade(t("Otključaj svih {n} lidova", { n: total }))} className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-white px-5 font-display font-bold text-black transition hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_12px_36px_-10px_rgba(90,174,243,.7)]">

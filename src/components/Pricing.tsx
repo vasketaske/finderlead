@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Crown, Sparkles, X, Zap } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "@/lib/client";
 import { t, getLang } from "@/lib/i18n";
 import { openPaddleCheckout } from "@/lib/paddle";
 import { PromoToggle } from "./Promo";
 
-const ICON = { free: Zap, pro: Sparkles, ultra: Crown } as const;
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 /** Three plan cards. Used on the landing page and in the upgrade dialog. */
@@ -45,44 +44,51 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
     checkout(id);
   }
 
+  const CHIP = { free: "bg-primary-soft text-primary", pro: "bg-fg text-bg", ultra: "bg-muted text-fg" } as const;
+  const BTN = {
+    free: "btn-primary",
+    pro: "bg-fg/80 text-bg shadow-[0_8px_20px_-8px_rgba(0,0,0,.55)] hover:bg-fg",
+    ultra: "border border-border bg-card text-fg shadow-[0_2px_6px_-2px_rgba(0,0,0,.12)] hover:bg-muted",
+  } as const;
+
   return (
-    <div className={`grid gap-4 ${compact ? "md:grid-cols-3" : "lg:grid-cols-3"}`} data-stagger>
-      {(Object.keys(PLANS) as PlanId[]).map((id) => {
-        const p = PLANS[id];
-        const Icon = ICON[id];
-        const featured = id === "pro";
-        const current = user && plan.id === id;
-        return (
-          <div key={id} className={`spot relative flex flex-col overflow-hidden rounded-3xl border p-6 transition duration-300 hover:-translate-y-1 sm:p-7 ${featured ? "ring-anim border-transparent bg-[#0B0B0C] text-white shadow-float" : "border-border bg-card shadow-soft"}`}
-            onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}>
-            {featured && <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-[#2B8FE0]/35 blur-3xl" />}
-            <div className="relative flex items-center justify-between">
-              <span className={`inline-flex items-center gap-2 font-display text-lg font-bold ${featured ? "" : ""}`}>
-                <span className={`grid size-9 place-items-center rounded-xl ${featured ? "bg-white text-black" : "bg-fg text-bg"}`}><Icon className="size-[18px]" aria-hidden /></span>
-                {p.name}
-              </span>
-              {featured && <span className="rounded-full bg-[#2B8FE0] px-2.5 py-1 text-xs font-bold text-white">{t("Najpopularniji")}</span>}
-              {current && !featured && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">{t("Tvoj plan")}</span>}
+    <div className="rounded-[32px] border border-border bg-muted/40 p-2.5 sm:p-3">
+      <div className={`grid gap-3 ${compact ? "md:grid-cols-3" : "lg:grid-cols-3"}`} data-stagger>
+        {(Object.keys(PLANS) as PlanId[]).map((id) => {
+          const p = PLANS[id];
+          const featured = id === "pro";
+          const current = !!user && plan.id === id;
+          return (
+            <div key={id} className={`relative flex flex-col rounded-[26px] border p-6 transition duration-300 hover:-translate-y-1 sm:p-8 ${featured ? "plan-hl shadow-[0_20px_50px_-30px_rgba(180,140,40,.45)]" : "border-border bg-card shadow-soft"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className={`rounded-xl px-3.5 py-1.5 font-display text-[17px] font-semibold ${CHIP[id]}`}>{p.name}</span>
+                {current && <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success">{t("Tvoj plan")}</span>}
+              </div>
+              <p className="mt-6 flex items-baseline gap-1.5">
+                <span className="font-display text-5xl leading-none font-bold tracking-tight">{p.price}</span>
+                <span className="text-lg text-muted-fg">{t("/mesečno")}</span>
+              </p>
+              <p className={`mt-4 text-[17px] leading-snug text-muted-fg ${compact ? "" : "sm:min-h-[3.25rem]"}`}>{t(p.tagline)}</p>
+              <button onClick={() => choose(id)} disabled={current || busy === id}
+                className={`mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-[17px] font-semibold transition disabled:cursor-default disabled:opacity-60 ${BTN[id]}`}>
+                {current ? t("Trenutni plan") : busy === id ? t("Otvaram plaćanje…") : id === "free" ? (user ? t("Besplatno") : t("Počni besplatno")) : t("Započni")}
+              </button>
+              <p className="mt-9 font-semibold text-muted-fg">{t(p.includes)}</p>
+              <ul className="mt-4 flex-1 space-y-3.5 text-[16px]">
+                {p.features.map((f) => {
+                  const soon = p.soon?.includes(f);
+                  return (
+                    <li key={f} className="flex items-start gap-3">
+                      <Check className="mt-0.5 size-[18px] shrink-0 text-muted-fg" aria-hidden />
+                      <span className={soon ? "text-fg/70" : ""}>{t(f)}{soon && <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 align-middle text-[11px] font-bold tracking-wide text-muted-fg uppercase">{t("uskoro")}</span>}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <p className="relative mt-5 flex items-end gap-1.5">
-              <span className="font-display text-5xl leading-none font-extrabold tracking-tight">{p.price}</span>
-              <span className={`pb-1 text-sm ${featured ? "text-white/60" : "text-muted-fg"}`}>{t("/ mesečno")}</span>
-            </p>
-            <p className={`relative mt-3 text-sm ${featured ? "text-white/70" : "text-muted-fg"}`}>{t(p.tagline)}</p>
-            <ul className="relative mt-6 flex-1 space-y-2.5 text-[15px]">
-              {p.features.map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Check className={`mt-0.5 size-[18px] shrink-0 ${featured ? "text-[#5AAEF3]" : "text-primary"}`} aria-hidden />{t(f)}
-                </li>
-              ))}
-            </ul>
-            <button onClick={() => choose(id)} disabled={!!current || busy === id}
-              className={`relative mt-7 inline-flex h-12 cursor-pointer items-center justify-center rounded-2xl font-display font-bold transition disabled:cursor-default ${featured ? "bg-white text-black hover:shadow-[0_0_0_1px_rgba(90,174,243,.5),0_16px_40px_-12px_rgba(90,174,243,.7)] disabled:opacity-70" : current ? "bg-muted text-muted-fg" : "btn-primary"}`}>
-              {current ? t("Trenutni plan") : busy === id ? t("Otvaram plaćanje…") : id === "free" ? (user ? t("Besplatno") : t("Počni besplatno")) : t("Izaberi {plan}", { plan: p.name })}
-            </button>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

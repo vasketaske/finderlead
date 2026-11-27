@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     const mine = await store.listSites(u.id);
     const existing = mine.find((x) => x.placeId === placeId);
     if (!existing && mine.length >= plan.publishedSites) {
-      return NextResponse.json({ error: `Tvoj plan dozvoljava ${plan.publishedSites} objavljena sajta. Ukloni jedan ili pređi na Ultra.`, upgrade: true }, { status: 403 });
+      return NextResponse.json({ error: `Tvoj plan dozvoljava ${plan.publishedSites} objavljenih sajtova. Ukloni jedan ili pređi na veći plan.`, upgrade: true }, { status: 403 });
     }
     const now = new Date().toISOString();
     const slug = existing?.slug ?? `${slugify(String(name))}-${randomBytes(2).toString("hex")}`;
