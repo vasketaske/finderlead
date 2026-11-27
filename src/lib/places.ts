@@ -44,7 +44,7 @@ async function resolveArea(city: string, key: string): Promise<Viewport | null> 
   const res = await fetch(`${BASE}/places:searchText`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.viewport,places.types" },
-    body: JSON.stringify({ textQuery: city, languageCode: "sr", regionCode: "RS", pageSize: 5 }),
+    body: JSON.stringify({ textQuery: city, languageCode: "sr-Latn", regionCode: "RS", pageSize: 5 }),
     cache: "no-store",
   });
   if (!res.ok) return null;
@@ -70,7 +70,7 @@ export async function searchWithoutWebsite(cat: Category, city: string, pages = 
     const res = await fetch(`${BASE}/places:searchText`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": SEARCH_FIELDS },
-      body: JSON.stringify({ textQuery: query, languageCode: "sr", regionCode: "RS", pageSize: 20, includedType: cat.type, strictTypeFiltering: !("also" in cat), locationRestriction: { rectangle: area }, ...(pageToken ? { pageToken } : {}) }),
+      body: JSON.stringify({ textQuery: query, languageCode: "sr-Latn", regionCode: "RS", pageSize: 20, includedType: cat.type, strictTypeFiltering: !("also" in cat), locationRestriction: { rectangle: area }, ...(pageToken ? { pageToken } : {}) }),
       cache: "no-store",
     });
     if (!res.ok) {
@@ -101,7 +101,7 @@ const DETAIL_FIELDS = [
 
 export async function getDetails(id: string): Promise<BusinessDetails> {
   const key = process.env.GOOGLE_MAPS_API_KEY!;
-  const res = await fetch(`${BASE}/places/${encodeURIComponent(id)}?languageCode=sr`, {
+  const res = await fetch(`${BASE}/places/${encodeURIComponent(id)}?languageCode=sr-Latn`, {
     headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": DETAIL_FIELDS },
     cache: "no-store",
   });
