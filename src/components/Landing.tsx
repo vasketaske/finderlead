@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { CATEGORIES } from "@/lib/categories";
 import { Accent } from "./Accent";
 import { ArrowRight, Check, Globe, Lock, Radar, Star } from "lucide-react";
 import { Logo, LogoMark } from "./Logo";
@@ -44,7 +45,7 @@ export function StatsBand() {
   const ref = useRef<HTMLElement>(null);
   const stats = [
     { n: 60, suffix: "", tag: t("po skenu"), label: t("mesta pregledamo u jednom skenu") },
-    { n: 12, suffix: "", tag: t("delatnosti"), label: t("delatnosti, od kafana do advokata") },
+    { n: CATEGORIES.length, suffix: "", tag: t("delatnosti"), label: t("delatnosti, od picerija do advokata") },
     { n: 1, suffix: t(" klik"), tag: t("do sajta"), label: t("od biznisa do gotovog sajta") },
     { n: 0, suffix: t(" linija"), tag: t("koda"), label: t("koda koje moraš da napišeš") },
   ];
@@ -181,7 +182,6 @@ export function HowItWorksPinned() {
       <div aria-hidden className="gridlines pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000,transparent)]" />
       <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pt-24 sm:px-6 lg:pt-28">
         <div>
-          <p data-reveal><span className="eyebrow">{t("Kako radi")}</span></p>
           <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Od mape do klijenta.")} /></h2>
         </div>
         <div className="hidden w-48 lg:block">

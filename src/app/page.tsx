@@ -19,7 +19,7 @@ import { UpdateToast } from "@/components/UpdateToast";
 import { Preloader, ScrollProgress } from "@/components/Preloader";
 import { SettingsView, type SettingsTab } from "@/components/Settings";
 import { LogoMark } from "@/components/Logo";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_GROUPS } from "@/lib/categories";
 import { Examples, Faq, StepLoop } from "@/components/Sections";
 import type { Business, SearchResponse } from "@/lib/types";
 import { leadScore } from "@/lib/types";
@@ -148,7 +148,7 @@ function SearchView() {
                 <label className="relative flex cursor-pointer flex-col justify-center rounded-xl px-4 py-2 transition hover:bg-muted sm:w-56">
                   <span className="text-[11px] font-bold tracking-[.14em] text-muted-fg uppercase">{t("Delatnost")}</span>
                   <select value={category} onChange={(e) => setCategory(e.target.value)} className="cursor-pointer appearance-none bg-transparent pr-6 text-[15px] font-bold outline-none">
-                    {CATEGORIES.map((c) => <option key={c.label} value={c.label}>{t(c.label)}</option>)}
+                    {CATEGORY_GROUPS.map((g) => <optgroup key={g} label={t(g)}>{CATEGORIES.filter((c) => c.group === g).map((c) => <option key={c.label} value={c.label}>{t(c.label)}</option>)}</optgroup>)}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3 bottom-3 size-4 text-muted-fg" aria-hidden />
                 </label>
