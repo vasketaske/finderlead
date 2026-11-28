@@ -1,0 +1,6 @@
+out/
+scratch/
+audio/*.wav
+audio/*.json
+audio/sfx/
+assets/*.html

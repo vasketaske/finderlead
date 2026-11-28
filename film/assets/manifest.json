@@ -1,0 +1,156 @@
+{
+  "search-empty": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-01": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-02": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-03": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-04": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-05": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-06": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-07": {
+    "w": 606,
+    "h": 70
+  },
+  "search-type-08": {
+    "w": 606,
+    "h": 70
+  },
+  "category-menu": {
+    "w": 300,
+    "h": 387
+  },
+  "scanning": {
+    "w": 1232,
+    "h": 628
+  },
+  "results-head": {
+    "w": 1232,
+    "h": 76
+  },
+  "card-0": {
+    "w": 503,
+    "h": 138
+  },
+  "card-1": {
+    "w": 503,
+    "h": 161
+  },
+  "card-2": {
+    "w": 503,
+    "h": 161
+  },
+  "card-3": {
+    "w": 503,
+    "h": 138
+  },
+  "card-4": {
+    "w": 503,
+    "h": 138
+  },
+  "cardNames": [
+    "Kafana Stari Hrast",
+    "Trattoria Sole",
+    "Roštiljnica Kod Žike",
+    "Bistro Dorćol",
+    "Riblji restoran Sidro"
+  ],
+  "sort": {
+    "w": 144,
+    "h": 40
+  },
+  "sort-menu": {
+    "w": 220,
+    "h": 142
+  },
+  "detail": {
+    "w": 705,
+    "h": 987
+  },
+  "detail-website": {
+    "w": 705,
+    "h": 817
+  },
+  "editor": {
+    "w": 1440,
+    "h": 900
+  },
+  "swatches": [
+    "Color #B45309",
+    "Color #BE185D",
+    "Color #DC2626",
+    "Color #0E7490",
+    "Color #7C3AED",
+    "Color #2563EB",
+    "Color #15803D",
+    "Color #111827"
+  ],
+  "editor-recolor": {
+    "w": 1440,
+    "h": 900
+  },
+  "font-menu": {
+    "w": 327,
+    "h": 342
+  },
+  "editor-font": {
+    "w": 1440,
+    "h": 900
+  },
+  "editor-published": {
+    "w": 1440,
+    "h": 900
+  },
+  "publishedUrl": "https://finderlead.vercel.app/s/kafana-stari-hrast-3458",
+  "lead-new": {
+    "w": 1232,
+    "h": 103
+  },
+  "pipeline-new": {
+    "w": 1232,
+    "h": 110
+  },
+  "lead-contacted": {
+    "w": 1232,
+    "h": 103
+  },
+  "pipeline-contacted": {
+    "w": 1232,
+    "h": 110
+  },
+  "lead-offer": {
+    "w": 1232,
+    "h": 103
+  },
+  "pipeline-offer": {
+    "w": 1232,
+    "h": 110
+  },
+  "lead-won": {
+    "w": 1232,
+    "h": 103
+  },
+  "pipeline-won": {
+    "w": 1232,
+    "h": 110
+  }
+}

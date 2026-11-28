@@ -165,6 +165,34 @@ export const DEMO: BusinessDetails[] = [
     hours: ["Ponedeljak–Subota: 8–20h", "Nedelja: 10–14h"], amenities: ["Hitni slučajevi"],
     reviews: [{ author: "Ivana P.", rating: 5, text: "Doktorka je predivna prema našem psu, sve objasni strpljivo.", time: "pre 1 nedelje" }], photos: [],
   },
+  {
+    id: "demo-13", name: "Bistro Dorćol", category: "Restoran", types: ["restaurant"], address: "Cara Lazara 9, Beograd", phone: "+381 11 404 1020",
+    rating: 4.8, reviewCount: 236, openNow: true, priceLevel: "$$", lat: 44.8204, lng: 20.4589,
+    summary: "Sezonski meni, domaći hleb i prirodna vina u srcu Dorćola.",
+    hours: ["Ponedeljak–Petak: 9–23h", "Subota–Nedelja: 10–24h"], amenities: ["Rezervacije", "Vegetarijanska jela", "Plaćanje karticom"],
+    reviews: [{ author: "Ivana M.", rating: 5, text: "Pasta sa vrganjima je savršena, a vino preporuke odlične.", time: "pre 3 dana" }], photos: [],
+  },
+  {
+    id: "demo-14", name: "Trattoria Sole", category: "Picerija", types: ["pizza_restaurant", "restaurant"], address: "Gospodar Jevremova 31, Beograd", phone: "+381 11 655 7788",
+    rating: 4.6, reviewCount: 318, openNow: true, priceLevel: "$$", lat: 44.8199, lng: 20.4602,
+    summary: "Napolitanska pica iz peći na drva i domaća pasta.",
+    hours: ["Svaki dan: 12–24h"], amenities: ["Dostava", "Za poneti", "Bašta"],
+    reviews: [{ author: "Luka R.", rating: 5, text: "Testo kao u Napulju, kora savršena.", time: "pre 1 nedelje" }], photos: [],
+  },
+  {
+    id: "demo-15", name: "Roštiljnica Kod Žike", category: "Restoran", types: ["restaurant"], address: "Bulevar kralja Aleksandra 188, Beograd", phone: "+381 63 208 4411",
+    rating: 4.5, reviewCount: 529, openNow: true, priceLevel: "$", lat: 44.8001, lng: 20.4801,
+    summary: "Ćevapi, pljeskavice i lepinje sa kajmakom od 1998.",
+    hours: ["Svaki dan: 8–23h"], amenities: ["Za poneti", "Dostava"],
+    reviews: [{ author: "Stefan V.", rating: 5, text: "Najbolji ćevapi na Bulevaru, brzo i jeftino.", time: "pre 2 nedelje" }], photos: [],
+  },
+  {
+    id: "demo-16", name: "Riblji restoran Sidro", category: "Restoran", types: ["restaurant"], address: "Kej oslobođenja 12, Beograd", phone: "+381 11 219 3030",
+    rating: 4.4, reviewCount: 97, openNow: false, priceLevel: "$$$", lat: 44.8432, lng: 20.4101,
+    summary: "Sveža riba sa Dunava i Jadrana, terasa na reci.",
+    hours: ["Utorak–Nedelja: 12–23h", "Ponedeljak: Zatvoreno"], amenities: ["Terasa", "Rezervacije", "Parking"],
+    reviews: [{ author: "Milica T.", rating: 4, text: "Pogled na Dunav i odlična riblja čorba.", time: "pre 1 meseca" }], photos: [],
+  },
 ];
 
 /** Demo examples are placed in the city that was searched, so the demo behaves like a real local search. */
