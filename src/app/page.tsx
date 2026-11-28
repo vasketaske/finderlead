@@ -193,7 +193,7 @@ function SearchView() {
       )}
 
       <HowItWorksPinned />
-      <Manifesto />
+      <Manifesto key={getLang()} />
       <Examples />
       <PricingSection />
       <FinalCta />

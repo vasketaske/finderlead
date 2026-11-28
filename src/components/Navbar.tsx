@@ -25,7 +25,8 @@ const ADMIN_ITEM: Item = { id: "admin", label: t("Dev panel"), view: "admin" };
 
 export function Navbar({ view, setView, openSettings }: { view: View; setView: (v: View) => void; openSettings: OpenSettings }) {
   const { user, ready, leads, openAuth, logout, plan, openUpgrade, isStaff } = useAuth();
-  const items = isStaff ? [...ITEMS, ADMIN_ITEM] : ITEMS;
+  // The Dev panel is reached from the profile menu only, not the main navigation.
+  const items = ITEMS;
   const { theme, toggle } = useTheme();
   const [section, setSection] = useState("pretraga");
   const [menu, setMenu] = useState(false);

@@ -37,6 +37,15 @@ const SEARCH_FIELDS = [
   "places.types", "places.priceLevel", "places.businessStatus", "nextPageToken",
 ].join(",");
 
+/** Turns a Google Places error response into a message that says what to do. */
+async function googleError(res: Response): Promise<string> {
+  const err = await res.json().catch(() => ({}));
+  const status: string = err?.error?.status ?? "";
+  if (res.status === 429 || status === "RESOURCE_EXHAUSTED") return "Google Maps je privremeno ograničio pretrage (potrošena kvota ili previše pretraga odjednom). Pokušaj ponovo za par minuta.";
+  if (res.status === 403 || status === "PERMISSION_DENIED") return "Google Maps ključ nema pristup Places API (New) ili mu je istekla naplata. Proveri ključ u Google Cloud konzoli.";
+  return `Google Places greška (${res.status}): ${err?.error?.message ?? "nepoznato"}`;
+}
+
 type Viewport = { low: { latitude: number; longitude: number }; high: { latitude: number; longitude: number } };
 
 /** Looks up the city/area the person typed and returns its bounding box on the map. */
@@ -47,7 +56,7 @@ async function resolveArea(city: string, key: string): Promise<Viewport | null> 
     body: JSON.stringify({ textQuery: city, languageCode: "sr-Latn", regionCode: "RS", pageSize: 5 }),
     cache: "no-store",
   });
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error(await googleError(res));
   const places: any[] = (await res.json()).places ?? [];
   const area = places.find((p) => p.viewport && (p.types ?? []).some((t: string) => ["locality", "sublocality", "neighborhood", "administrative_area_level_2", "administrative_area_level_3", "postal_town"].includes(t))) ?? places.find((p) => p.viewport);
   return area?.viewport ?? null;
@@ -73,10 +82,7 @@ export async function searchWithoutWebsite(cat: Category, city: string, pages = 
       body: JSON.stringify({ textQuery: query, languageCode: "sr-Latn", regionCode: "RS", pageSize: 20, includedType: cat.type, strictTypeFiltering: !("also" in cat), locationRestriction: { rectangle: area }, ...(pageToken ? { pageToken } : {}) }),
       cache: "no-store",
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message ?? `Google Places greška (${res.status})`);
-    }
+    if (!res.ok) throw new Error(await googleError(res));
     const data = await res.json();
     const places: any[] = data.places ?? [];
     scanned += places.length;
