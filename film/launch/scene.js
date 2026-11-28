@@ -13,6 +13,11 @@ const [D1, D2, D3] = BEATS.hits.slice(0, 3).map((h) => snap(h + 0.04)); // 4.0, 
 const DUR = 40;
 
 const stage = document.getElementById("stage");
+const VERT = new URLSearchParams(location.search).get("format") === "vertical";
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
+const G = VERT ? 0.64 : 1;   // screens are scaled down for the phone frame
+const TS = VERT ? 0.62 : 1;  // title size factor
+stage.style.width = W + "px"; stage.style.height = H + "px";
 const el = (tag, cls, parent = stage, css = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; parent.appendChild(e); return e; };
 const show = (e, on) => { e.style.visibility = on ? "visible" : "hidden"; };
 const SRC = (n) => `./assets-dark/${n}.png`;
@@ -25,9 +30,9 @@ const shot = (t0, t1, build) => { const root = el("div", "shot"); shots.push({ t
 const words = (txt) => txt.split(" ").map((w) => (w.startsWith("*") ? `<span class="w"><em>${w.replace(/\*/g, "")}</em></span>` : `<span class="w">${w}</span>`)).join(" ");
 function title(t0, t1, text, { size = 150, sub = "", subAt = 0.35 } = {}) {
   shot(t0, t1, (root) => {
-    const d = el("div", "title", root); d.style.fontSize = size + "px"; d.innerHTML = words(text);
+    const d = el("div", "title", root); d.style.fontSize = size * TS + "px"; d.style.padding = "0 72px"; d.innerHTML = words(text);
     const ws = [...d.querySelectorAll(".w")];
-    const s = sub ? el("div", "sub", root, `top:calc(50% + ${size * 0.75}px);font-size:30px`) : null;
+    const s = sub ? el("div", "sub", root, `top:calc(50% + ${size * TS * (VERT ? 1.25 : 0.75)}px);font-size:${VERT ? 32 : 30}px;padding:0 80px`) : null;
     if (s) s.textContent = sub;
     return (lt) => {
       d.style.transform = `translateY(-50%) scale(${1 + lt * 0.025})`;
@@ -44,11 +49,13 @@ function screen(root, name, crop, width) {
   const im = el("img", "", face, `position:absolute;left:${-cx * s}px;top:${-cy * s}px;width:${iw * s}px;display:block`); im.src = SRC(name);
   return { scr, face, s, w: width, h: ch * s, img: im };
 }
+// on the phone frame every screen is scaled to fill ~1000 px of width (wide UIs shrink, small crops do not)
+const fitG = (scr) => (VERT ? Math.min(1, 1000 / (scr.firstChild?.offsetWidth || 1000)) : 1);
 // camera: from → to over the shot with an ease, plus a short "punch" at the cut
 function cam(scr, lt, dur, a, b) {
   const k = inOut(clamp(lt / dur)), p = spring(lt, 15);
   const v = (key, d = 0) => lerp(a[key] ?? d, b[key] ?? d, k);
-  scr.style.transform = `translate(-50%, -50%) translate3d(${v("x")}px, ${v("y")}px, ${v("z")}px) rotateX(${v("rx")}deg) rotateY(${v("ry")}deg) rotateZ(${v("rz")}deg) scale(${v("s", 1) * lerp(0.94, 1, p)})`;
+  scr.style.transform = `translate(-50%, -50%) translate3d(${v("x")}px, ${v("y")}px, ${v("z")}px) rotateX(${v("rx")}deg) rotateY(${v("ry")}deg) rotateZ(${v("rz")}deg) scale(${v("s", 1) * fitG(scr) * lerp(0.94, 1, p)})`;
 }
 // layer swapped inside a face (same crop), revealed with a clip
 function layer(sc, name, crop) {
@@ -81,8 +88,8 @@ shot(3, D1, (root) => {
 /* ------------------------------------------------------------------ D1: logo drop */
 shot(D1, 6, (root) => {
   const w = el("div", "", root, "position:absolute;left:50%;top:50%");
-  w.innerHTML = `<svg viewBox="${BRAND.WORDMARK_VIEWBOX}" style="width:1120px;display:block"><path d="${BRAND.WORDMARK_INK}" fill="#F5F5F7" fill-rule="evenodd"/><path d="${BRAND.WORDMARK_GLINT}" fill="#2B8FE0"/></svg>`;
-  const sub = el("div", "sub", root, "top:calc(50% + 170px);font-size:34px");
+  w.innerHTML = `<svg viewBox="${BRAND.WORDMARK_VIEWBOX}" style="width:${VERT ? 900 : 1120}px;display:block"><path d="${BRAND.WORDMARK_INK}" fill="#F5F5F7" fill-rule="evenodd"/><path d="${BRAND.WORDMARK_GLINT}" fill="#2B8FE0"/></svg>`;
+  const sub = el("div", "sub", root, `top:calc(50% + ${VERT ? 130 : 170}px);font-size:34px;padding:0 90px`);
   sub.innerHTML = `Find businesses without a website. <span style="color:#F5F5F7">Before anyone else.</span>`;
   return (lt) => {
     const k = heavy(lt, 12);
@@ -111,7 +118,7 @@ shot(7, 10, (root) => {
   return (lt) => {
     const m = heavy(lt - tScan, 9), pull = heavy(lt - tScan, 6);
     cam(scr, lt, 3, { rx: 14, ry: 12, z: 0, s: 1 }, { rx: 8, ry: -8, z: 0, s: 1 });
-    face.style.transformOrigin = "50% 50%"; face.style.transform = `scale(${lerp(1.5, 0.9, pull)})`;
+    face.style.transformOrigin = "50% 50%"; face.style.transform = `scale(${lerp(VERT ? 1.55 : 1.5, VERT ? 1.0 : 0.9, pull)})`;
     const typed = Math.max(0, Math.min(8, Math.floor((lt - 0.25) / 0.125) + 1));
     BARS.forEach((b, i) => { show(b, i === typed); b.style.transform = `translate(${lerp(B0[0], PAD, m)}px, ${lerp(B0[1], PAD, m)}px) scale(${lerp(S0, 1.1, m)})`; });
     const sk = clamp(spring(lt - tScan - 0.1, 22) - spring(lt - tScan - 0.55, 24));
@@ -135,15 +142,53 @@ shot(12.5, 14, (root) => {
 
 /* ------------------------------------------------------------------ Ranked */
 title(14, 15, "Ranked by who's *ready* *to* *buy.*", { size: 116 });
-[[0, 15], [1, 15.5], [3, 16], [4, 16.5]].forEach(([i, t0], n) => shot(t0, t0 + 0.5, (root) => {
-  const h = [138, 161, 161, 138, 138][i];
-  const sc = screen(root, `card-${i}`, [230, 0, 273, h], 1100);
-  const dir = n % 2 ? -1 : 1;
-  return (lt) => cam(sc.scr, lt, 0.5, { rx: 10, ry: 24 * dir, z: -60, s: 0.96 }, { rx: 4, ry: 10 * dir, z: 40, s: 1.02 });
-}));
+// Leaderboard: the five real result cards land in score order with big rank numbers, then the camera drives into #1.
+shot(15, 17, (root) => {
+  const HC = [138, 161, 161, 138, 138], SCL = VERT ? 1.72 : 1.1, GAP = VERT ? 26 : 16;
+  const total = HC.reduce((a, h) => a + h * SCL, 0) + GAP * 4;
+  const rankW = VERT ? 120 : 170, cardW = 503 * SCL, left = (W - rankW - cardW) / 2;
+  const top = (H - total) / 2;
+  const stack = el("div", "", root, `position:absolute;inset:0;transform-style:preserve-3d;transform-origin:${left + rankW + cardW / 2}px ${top + 60}px`);
+  let y = top;
+  const rows = HC.map((h, i) => {
+    const row = el("div", "", stack, `position:absolute;left:0;top:0;transform-origin:0 0`);
+    const rank = el("div", "", row, `position:absolute;left:${left}px;top:${y + h * SCL / 2}px;transform:translateY(-50%);font:800 ${VERT ? 92 : 112}px/1 Outfit;letter-spacing:-.04em;color:#F5F5F7`);
+    rank.innerHTML = `<span style="color:#5AAEF3;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:.62em;margin-right:.04em">#</span>${i + 1}`;
+    const card = el("div", "", row, `position:absolute;left:${left + rankW}px;top:${y}px;width:${cardW}px;height:${h * SCL}px;border-radius:${16 * SCL}px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)`);
+    const im = el("img", "", card, `width:${cardW}px;display:block`); im.src = SRC(`card-${i}`);
+    const dim = el("div", "", card, "position:absolute;inset:0;background:#050507"); 
+    const r = { row, rank, card, dim, y, h: h * SCL };
+    y += h * SCL + GAP;
+    return r;
+  });
+  return (lt) => {
+    const focus = heavy(lt - 1.25, 7);
+    const tilt = inOut(clamp(lt / 2));
+    // the #1 row travels to the centre of the frame while the camera pushes in on it
+    const ox = left + (rankW + cardW) / 2, oy = rows[0].y + rows[0].h / 2;
+    stack.style.transformOrigin = `${ox}px ${oy}px`;
+    stack.style.transform = `perspective(2200px) translate(${(W / 2 - ox) * focus}px, ${(H / 2 - oy) * focus}px) rotateX(${lerp(14, 6, tilt)}deg) rotateY(${lerp(VERT ? 0 : -16, VERT ? 0 : -6, tilt)}deg) translateZ(${lerp(-80, 0, tilt)}px) scale(${lerp(1, VERT ? 1.08 : 1.42, focus)})`;
+    rows.forEach((r, i) => {
+      const k = spring(lt - i * 0.25, 18);
+      r.row.style.display = lt >= i * 0.25 ? "block" : "none";
+      r.card.style.transform = `translateX(${(1 - k) * 260}px)`; r.card.style.filter = `blur(${(1 - k) * 10}px)`;
+      const kr = spring(lt - i * 0.25 - 0.08, 22);
+      r.rank.style.transform = `translateY(-50%) scale(${lerp(1.5, 1, kr)})`; r.rank.style.opacity = String(clamp(kr * 2));
+      r.dim.style.opacity = String(i === 0 ? 0 : focus * 0.7);
+      r.rank.style.color = i === 0 ? "#F5F5F7" : `rgba(245,245,247,${1 - focus * 0.7})`;
+    });
+  };
+});
+// "Why this is a good lead": the real panel opens line by line on 8th notes.
 shot(17, D2, (root) => {
-  const b = BX["detail.why"]; const sc = screen(root, "detail", [b.x, b.y, b.w, b.h], 1400);
-  return (lt) => cam(sc.scr, lt, 1, { rx: 18, ry: 0, z: -140, s: 0.94 }, { rx: 6, ry: 0, z: 40, s: 1.0 });
+  const b = BX["detail.why"]; const sc = screen(root, "detail", [b.x, b.y, VERT ? 545 : b.w, b.h], VERT ? 1560 : 1400);
+  const lines = [44, 70, 96, 122, 160].map((y) => y / b.h);
+  return (lt) => {
+    cam(sc.scr, lt, 1, { rx: 16, ry: 0, z: -100, s: 0.96 }, { rx: 5, ry: 0, z: 40, s: 1.0 });
+    const n = Math.min(4, Math.floor(lt / 0.2)), k = spring(lt - n * 0.2, 26);
+    const prev = n === 0 ? 0 : lines[n - 1], cur = lines[n];
+    sc.face.style.clipPath = `inset(0 0 ${(1 - lerp(prev, cur, k)) * 100}% 0 round 22px)`;
+  };
 });
 
 /* ------------------------------------------------------------------ D2: build */
@@ -175,7 +220,7 @@ shot(23, 26, (root) => {
     const fx = (pv.x + pv.w * 0.32) * sc.s, fy = (pv.y + pv.h * 0.42) * sc.s;
     cam(sc.scr, lt, 2, { rx: 8, ry: -6, z: 0, s: 0.98 }, { rx: 0, ry: 0, z: 0, s: 1.0 });
     sc.face.style.transformOrigin = `${fx}px ${fy}px`;
-    sc.face.style.transform = `scale(${lerp(1, 2.1, zoom)})`;
+    sc.face.style.transform = `scale(${lerp(1, VERT ? 1.45 : 2.1, zoom)})`;
     const kb = spring(lt - 0.5, 9); show(blue, lt >= 0.5); blue.style.clipPath = `circle(${kb * 2200}px at ${sw[0]}px ${sw[1]}px)`;
     const kf = spring(lt - 1.5, 11); show(font, lt >= 1.5); font.style.clipPath = `inset(0 ${(1 - kf) * 100}% 0 0)`;
     drive(c, lt, [[0, 900, 700], [0.4, ...sw], [1.4, ...fc], [2.2, fc[0] + 200, fc[1] + 120]], [0.5, 1.5]);
@@ -185,16 +230,23 @@ shot(23, 26, (root) => {
 /* ------------------------------------------------------------------ Publish / Share */
 title(26, 26.5, "Publish.");
 shot(26.5, 27, (root) => {
-  const sc = screen(root, "editor-published", [0, 0, 1440, 330], 1640);
-  const before = layer(sc, "editor-font", [0, 0]); show(before, true);
-  return (lt) => { cam(sc.scr, lt, 0.5, { rx: 12, ry: 0, z: -40, s: 0.97 }, { rx: 4, ry: 0, z: 20, s: 1 }); const k = spring(lt - 0.05, 18); before.style.clipPath = `inset(${k * 100}% 0 0 0)`; };
+  // header buttons: click "Publish website" → the success band slides in under them (no link in this crop)
+  const sc = screen(root, "editor-published", [1122, 0, 318, 110], 1400);
+  const before = layer(sc, "editor-font", [1122, 0]); show(before, true);
+  const c = pointer(sc.face); const pb = centerOf(BX["editor.publish"], sc.s, 1122, 0);
+  return (lt) => {
+    cam(sc.scr, lt, 0.5, { rx: 10, ry: -8, z: -40, s: 0.97 }, { rx: 3, ry: 2, z: 20, s: 1 });
+    const k = spring(lt - 0.18, 20); before.style.clipPath = `inset(${k * 100}% 0 0 0)`;
+    drive(c, lt, [[0, pb[0] + 160, pb[1] + 140], [0.15, ...pb]], [0.15]);
+  };
 });
 title(27, 27.5, "Share.");
 shot(27.5, 28.5, (root) => {
-  const pb = BX["published.bar"]; const sc = screen(root, "editor-published", [0, pb.y, 700, pb.h], 1600);
+  // only "Copy link · Open" from the real success bar (the link itself stays off screen)
+  const pb = BX["published.bar"]; const sc = screen(root, "editor-published", [582, pb.y, 136, pb.h], 1100);
   sc.face.style.borderRadius = "999px";
-  const c = pointer(sc.face); const cp = centerOf(BX["published.copy"], sc.s, 0, pb.y);
-  return (lt) => { cam(sc.scr, lt, 1, { rx: 10, ry: -14, z: -60, s: 0.96 }, { rx: 2, ry: 4, z: 30, s: 1.01 }); drive(c, lt, [[0, 1500, 200], [0.4, ...cp]], [0.5]); };
+  const c = pointer(sc.face); const cp = centerOf(BX["published.copy"], sc.s, 582, pb.y);
+  return (lt) => { cam(sc.scr, lt, 1, { rx: 10, ry: -14, z: -60, s: 0.96 }, { rx: 2, ry: 4, z: 30, s: 1.01 }); drive(c, lt, [[0, cp[0] + 260, cp[1] + 200], [0.4, ...cp]], [0.5]); };
 });
 
 /* ------------------------------------------------------------------ Hand it to your AI */
@@ -212,7 +264,7 @@ shot(33, D3, (root) => {
   const pipes = ST.map((s) => { const i = el("img", "", face, "position:absolute;left:24px;top:24px;width:1232px;visibility:hidden"); i.src = SRC(`pipeline-${s}`); return i; });
   const rows = ST.map((s) => { const i = el("img", "", face, "position:absolute;left:24px;top:150px;width:1232px;visibility:hidden"); i.src = SRC(`lead-${s}`); return i; });
   return (lt) => {
-    cam(scr, lt, 2, { rx: 18, ry: -14, z: -100, s: 1.18 }, { rx: 6, ry: 6, z: 40, s: 1.32 });
+    cam(scr, lt, 2, { rx: 18, ry: -14, z: -100, s: VERT ? 0.92 : 1.18 }, { rx: 6, ry: 6, z: 40, s: VERT ? 1.0 : 1.32 });
     const st = Math.min(3, Math.max(0, Math.floor(lt / 0.5)));
     const k = spring(lt - st * 0.5, 18);
     [pipes, rows].forEach((arr) => arr.forEach((im, i) => { show(im, i === st || (i === st - 1 && k < 1)); im.style.zIndex = i === st ? 2 : 1; im.style.clipPath = i === st && st > 0 ? `inset(0 ${(1 - k) * 100}% 0 0)` : "none"; }));
@@ -222,10 +274,10 @@ shot(33, D3, (root) => {
 /* ------------------------------------------------------------------ D3: outro */
 shot(D3, DUR, (root) => {
   const w = el("div", "", root, "position:absolute;left:50%;top:50%");
-  w.innerHTML = `<svg viewBox="${BRAND.WORDMARK_VIEWBOX}" style="width:980px;display:block"><path d="${BRAND.WORDMARK_INK}" fill="#F5F5F7" fill-rule="evenodd"/><path d="${BRAND.WORDMARK_GLINT}" fill="#2B8FE0"/></svg>`;
-  const line = el("div", "title", root, "top:calc(50% + 120px);font-size:64px"); line.innerHTML = words("Don’t wait for clients. *Scan* *for* *them.*");
+  w.innerHTML = `<svg viewBox="${BRAND.WORDMARK_VIEWBOX}" style="width:${VERT ? 860 : 980}px;display:block"><path d="${BRAND.WORDMARK_INK}" fill="#F5F5F7" fill-rule="evenodd"/><path d="${BRAND.WORDMARK_GLINT}" fill="#2B8FE0"/></svg>`;
+  const line = el("div", "title", root, `top:calc(50% + ${VERT ? 150 : 120}px);font-size:${VERT ? 60 : 64}px;padding:0 70px`); line.innerHTML = words("Don’t wait for clients. *Scan* *for* *them.*");
   const lw = [...line.querySelectorAll(".w")];
-  const url = el("div", "sub", root, "top:calc(50% + 230px);font:500 28px ui-monospace,Menlo,monospace;color:#9B9BA8"); url.innerHTML = `Free to start · <span style="color:#F5F5F7">finderlead.vercel.app</span>`;
+  const url = el("div", "sub", root, `top:calc(50% + ${VERT ? 300 : 230}px);font:500 30px Inter,sans-serif;color:#9B9BA8`); url.innerHTML = `Free to start. <span style="color:#F5F5F7">Available now.</span>`;
   return (lt) => {
     const k = heavy(lt, 11);
     w.style.transform = `translate(-50%, -78%) scale(${lerp(1.25, 1, k) + lt * 0.01})`; w.style.filter = `blur(${(1 - k) * 16}px)`;
@@ -241,7 +293,8 @@ window.cues = [
   { t: 7.2, s: "click", gain: 0.6 }, { t: 8.5, s: "click", gain: 0.8 },
   ...Array.from({ length: 5 }, (_, i) => ({ t: 8.5 + 0.6 + i * 0.125, s: "slot", gain: 0.45 })),
   { t: D2 + 2.0, s: "click", gain: 0.7 }, { t: 23.5, s: "click", gain: 0.7 }, { t: 24.5, s: "click", gain: 0.7 },
-  { t: 28.0, s: "click", gain: 0.7 }, { t: 28.04, s: "pop", gain: 0.6 },
+  { t: 28.0, s: "click", gain: 0.7 }, { t: 28.04, s: "pop", gain: 0.6 }, { t: 26.65, s: "click", gain: 0.7 },
+  ...Array.from({ length: 5 }, (_, i) => ({ t: 15 + i * 0.25, s: "slot", gain: 0.5 })),
   { t: 33.5, s: "pop", gain: 0.4 }, { t: 34.0, s: "pop", gain: 0.4 }, { t: 34.5, s: "bell", gain: 0.55 },
 ];
 

@@ -7,6 +7,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const FROM = +arg("from", 0), TO = +arg("to", 6), FPS = +arg("fps", 30), OUT = arg("out", "film/out/draft.mp4");
 const STAGE = arg("stage", "stage.html");
+const VW = +arg("w", 1920), VH = +arg("h", 1080);
 const STILLS = arg("stills", "") ? arg("stills").split(",").map(Number) : null;
 const ROOT = path.join(__dirname);
 
@@ -21,7 +22,7 @@ const server = http.createServer((req, res) => {
   const port = server.address().port;
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
+  const p = await (await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 })).newPage();
   p.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   await p.goto(`http://localhost:${port}/${STAGE}`);
   await p.waitForFunction(() => window.seek && window.ready);
