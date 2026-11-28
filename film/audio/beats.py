@@ -53,9 +53,21 @@ def phase(env, fps, bpm):
     return best / fps
 
 
-def peaks(env, fps, thresh=0.25):
+def peaks(env, fps, thresh=0.15):
     p = np.where((env[1:-1] > env[:-2]) & (env[1:-1] >= env[2:]) & (env[1:-1] > thresh))[0] + 1
     return p / fps
+
+
+def hits(x, sr, win=0.05, jump_db=12):
+    """Big hits (drops, impacts): 50 ms RMS that jumps at least `jump_db` over the previous 150 ms."""
+    hop = int(sr * 0.01)
+    rms = np.array([np.sqrt(np.mean(x[i:i + int(sr * win)] ** 2) + 1e-12) for i in range(0, len(x) - int(sr * win), hop)])
+    out, last = [], -1
+    for i in range(15, len(rms)):
+        prev = rms[i - 15:i].mean()
+        if 20 * np.log10(rms[i] / prev) > jump_db and i * 0.01 - last > 0.5:
+            out.append(round(i * 0.01, 3)); last = i * 0.01
+    return out
 
 
 def main():
@@ -77,10 +89,12 @@ def main():
         "file": path, "duration": round(dur, 3), "bpm": round(float(bpm), 3), "first_beat": round(float(t0), 4),
         "beat_seconds": round(60 / float(bpm), 5), "beats": [round(float(b), 4) for b in grid],
         "onsets": [round(float(o), 4) for o in on],
+        "hits": hits(x, sr),
         "onset_to_grid_ms": {"median": round(float(np.median(dev)) * 1000, 1), "p90": round(float(np.percentile(dev, 90)) * 1000, 1)},
     }
     with open(path + ".beats.json", "w") as f:
         json.dump(out, f, indent=1)
+    print(f"hits (drops/impacts): {out['hits']}")
     print(f"{path}: {out['bpm']} BPM, first beat {out['first_beat']} s, {len(grid)} beats, "
           f"{len(on)} onsets, onset→grid median {out['onset_to_grid_ms']['median']} ms (p90 {out['onset_to_grid_ms']['p90']} ms)")
     if expect:

@@ -3,7 +3,8 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const B = "https://finderlead.vercel.app"; // shown in the UI; every request is answered by the local server below
 const LOCAL = process.env.FILM_LOCAL || "http://localhost:80";
-const OUT = "film/assets";
+const OUT = process.env.FILM_OUT || "film/assets";
+const THEME = process.env.FILM_THEME || "light";
 const manifest = { boxes: {} };
 // remembers where a control sits inside a captured crop (CSS px), so the film's cursor hits the real button
 const rel = async (loc, parent, name) => {
@@ -19,7 +20,7 @@ const shot = async (loc, name, opts = {}) => {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
     const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "en-US", colorScheme: "light", reducedMotion: "reduce" });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "en-US", colorScheme: THEME, reducedMotion: "reduce" });
   // Every request is served by the local build; anything else is blocked, so the real site is never touched.
   await ctx.route("**/*", async (route) => {
     const u = new URL(route.request().url());
@@ -35,6 +36,14 @@ const shot = async (loc, name, opts = {}) => {
   await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(1200);
   // hide the WebGL background so crops are clean UI
   await p.addStyleTag({ content: "canvas.fixed{display:none!important} .marquee-wrap{visibility:hidden}" });
+
+  // 0. hero map with the scanning lens (landing page)
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(1500);
+  { // the lens has labels that stick out of its box: capture with a margin
+    const bb = await p.locator("xpath=//div[contains(@class,'max-w-[560px]')]").first().boundingBox();
+    const clip = { x: bb.x - 48, y: bb.y - 40, width: bb.width + 96, height: bb.height + 80 };
+    await p.screenshot({ path: `${OUT}/hero-lens.png`, clip }); manifest["hero-lens"] = { w: Math.round(clip.width), h: Math.round(clip.height) };
+  }
 
   // 1. search container: empty, then the prompt typed letter by letter
   const form = p.locator("form[role=search] > div").first();
@@ -76,10 +85,14 @@ const shot = async (loc, name, opts = {}) => {
 
   // 5. lead detail (first card is selected on desktop)
   const detail = p.locator("article, aside").filter({ has: p.getByRole("tab") }).first();
+  await p.getByText("Why this is a good lead").first().waitFor({ timeout: 15000 }); await p.waitForTimeout(400);
   await shot(detail, "detail", { clip: undefined });
+  await rel(p.getByText("Why this is a good lead").first().locator("xpath=.."), detail, "detail.why");
   await p.getByRole("tab", { name: /Website/ }).click(); await p.waitForTimeout(500);
   await shot(detail, "detail-website");
   await rel(p.getByRole("button", { name: "Open editor" }), detail, "detail.openEditor");
+  await p.getByText("Prompt for an AI agent").first().waitFor({ timeout: 15000 });
+  await rel(p.getByText("Prompt for an AI agent").first().locator("xpath=../../.."), detail, "detail.prompt");
 
   // 6. editor: default, recoloured, new font; full-height site preview for each
   await p.getByRole("button", { name: "Open editor" }).click(); await p.waitForTimeout(2500);

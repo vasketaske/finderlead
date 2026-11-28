@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FinderLead launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root { --canvas: #050507; --ink: #F5F5F7; --accent: #2B8FE0; --muted: #6B6860; }
+  html, body { margin: 0; background: var(--canvas); }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); font-family: Inter, sans-serif; color: var(--ink); }
+  .abs { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  img.ui { display: block; image-rendering: auto; }
+  #box { display: none; background: #F5F5F6; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 24px 60px -30px rgba(40,30,10,.28), 0 0 0 1px rgba(20,15,5,.06); overflow: hidden; }
+  .clip { overflow: hidden; }
+  .cap { font-family: Outfit, sans-serif; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+  .cap em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
+  #stage { perspective: 2200px; }
+  .shot { position: absolute; inset: 0; visibility: hidden; }
+  .title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-family: Outfit, sans-serif; font-weight: 800; letter-spacing: -0.035em; color: #F5F5F7; line-height: 1.02; }
+  .title em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: #5AAEF3; }
+  .w { display: inline-block; will-change: transform, filter; }
+  .screen { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .screen .face { border-radius: 22px; overflow: hidden; box-shadow: 0 60px 140px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08); background: #0B0B0E; }
+  .sub { position: absolute; left: 0; right: 0; text-align: center; font-family: Inter, sans-serif; font-weight: 500; color: #9B9BA8; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module" src="./launch/scene.js"></script>
+</body>
+</html>

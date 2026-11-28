@@ -45,3 +45,6 @@
 1. **Session 1 (this one):** treatment, real UI captures, engine (`seek(t)`, springs), music v1 + beat measurement, SFX v1, style frames of the hook.
 2. Session 2: full animatic (all beats, low-res), sound pass, timing review.
 3. Session 3: polish, final 1080p render with mixed audio, loop check, export variants (16:9, 1:1, 9:16).
+
+# Launch video (40 s)
+launch.html, launch/scene.js, audio/launch.mjs. Edit points for the drops are read from audio/launch.wav.beats.json.
