@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 /**
  * Declarative scroll animations for everything inside it, driven by data attributes:
- *  data-split="load|scroll"  headline letters rise in
+ *  data-split="load|scroll"  headline words sharpen out of a blur, one by one
  *  data-reveal               fades/slides up when scrolled into view
  *  data-stagger              its children reveal one after another
  *  data-count="60"           number counts up when visible
@@ -27,9 +27,10 @@ export function MotionRoot({ children, deps = [] }: { children: React.ReactNode;
       const q = gsap.utils.selector(root);
 
       q("[data-split]").forEach((el: HTMLElement) => {
-        const split = SplitText.create(el, { type: "words,chars", mask: "words", wordsClass: "sw" });
-        gsap.fromTo(split.chars, { yPercent: 135, opacity: 0, rotate: 6 }, {
-          yPercent: 0, opacity: 1, rotate: 0, duration: 0.9, ease: "power4.out", stagger: 0.018,
+        // Words drift up out of a blur, one after another.
+        const split = SplitText.create(el, { type: "words", wordsClass: "sw" });
+        gsap.fromTo(split.words, { y: 18, opacity: 0, filter: "blur(14px)" }, {
+          y: 0, opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out", stagger: 0.07,
           delay: el.dataset.split === "load" ? 0.15 : 0,
           scrollTrigger: el.dataset.split === "load" ? undefined : { trigger: el, start: "top 85%" },
         });

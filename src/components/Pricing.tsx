@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Accent } from "./Accent";
 import { createPortal } from "react-dom";
 import { Check, X } from "lucide-react";
 import { PLANS, type PlanId } from "@/lib/plans";
@@ -98,8 +99,8 @@ export function PricingSection() {
     <section id="cene" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>{t("Cene")}</p>
-          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">{t("Jedan prodat sajt plaća godinu dana.")}</h2>
+          <p data-reveal><span className="eyebrow">{t("Cene")}</span></p>
+          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Jedan prodat sajt plaća godinu dana.")} last={2} /></h2>
           <p className="mt-3 text-muted-fg" data-reveal>{t("Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.")}</p>
         </div>
         <div className="mt-12"><PlanCards /></div>

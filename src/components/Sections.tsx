@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Accent } from "./Accent";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { DEMO } from "@/lib/demo-data";
 import { buildSite } from "@/lib/site-template";
@@ -60,12 +61,12 @@ export function Examples() {
   const sites = EXAMPLES.map((b) => ({ b, html: buildSite(b) }));
   const cur = sites.find((s) => s.b.id === open);
   return (
-    <section id="primeri" className="scroll-mt-24 border-t border-border bg-card">
+    <section id="primeri" className="scroll-mt-24 border-t border-border bg-card/55">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>{t("Primeri sajtova")}</p>
-            <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">{t("Svaka delatnost dobija svoj izgled.")}</h2>
+            <p data-reveal><span className="eyebrow">{t("Primeri sajtova")}</span></p>
+            <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Svaka delatnost dobija svoj izgled.")} last={2} /></h2>
           </div>
           <p className="max-w-sm text-muted-fg">{t("Ovo su pravi rezultati generatora: boje, fontovi i usluge se biraju po delatnosti, a tekst dolazi iz recenzija i podataka sa mape.")}</p>
         </div>
@@ -113,8 +114,8 @@ export function Faq() {
     <section id="pitanja" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <p className="text-sm font-bold tracking-[.14em] text-primary uppercase" data-reveal>{t("Pitanja")}</p>
-          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll">{t("Sve što te zanima pre prve pretrage.")}</h2>
+          <p data-reveal><span className="eyebrow">{t("Pitanja")}</span></p>
+          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Sve što te zanima pre prve pretrage.")} last={2} /></h2>
         </div>
         <div className="divide-y divide-border border-y border-border" data-stagger>
           {FAQ.map(([q, a]) => (

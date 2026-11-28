@@ -247,3 +247,11 @@ h1, h2, h3 { text-wrap-style: balance; }
 .legal ul { list-style: disc; padding-left: 1.3rem; margin: .8rem 0; }
 .legal li + li { margin-top: .35rem; }
 .legal a:not(.btn-primary) { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Italic serif accent inside sans headings ("Od mape do *klijenta.*"). */
+.accent-serif { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.06em; }
+
+/* Small mono label with a status dot, used above section headings. */
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 70%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--muted-fg); text-transform: lowercase; }
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--primary); box-shadow: 0 0 10px var(--primary); }

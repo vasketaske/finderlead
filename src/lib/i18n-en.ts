@@ -595,4 +595,10 @@ export const EN: Record<string, string> = {
   "Uslovi korišćenja": "Terms of Service",
   "Politika privatnosti": "Privacy Policy",
   "Povraćaj novca": "Refund Policy",
+  "po skenu": "per scan",
+  "delatnosti": "categories",
+  "do sajta": "to a website",
+  "koda": "code",
+  "Najbolji klijent je onaj koga konkurencija": "The best client is the one your competitors",
+  "još nije našla.": "haven't found yet.",
 };

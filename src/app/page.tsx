@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LightFlow } from "@/components/LightFlow";
 import { ArrowUpDown, ChevronDown, Info, Loader2, MapPin, Search } from "lucide-react";
 import { AuthProvider, useAuth } from "@/lib/client";
 import { Navbar, type View } from "@/components/Navbar";
@@ -8,7 +9,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { HeroLens } from "@/components/HeroLens";
 import { LockedCard, ResultCard } from "@/components/ResultCard";
 import { PricingSection, UpgradeModal } from "@/components/Pricing";
-import { BigFooter, FinalCta, HowItWorksPinned, StatsBand } from "@/components/Landing";
+import { BigFooter, FinalCta, HowItWorksPinned, Manifesto, StatsBand } from "@/components/Landing";
 import { MotionRoot, ScrollTrigger, SmoothScroll, Tilt, ViewTransition } from "@/components/motion";
 import { DetailPanel } from "@/components/DetailPanel";
 import { AdminView, DashboardView } from "@/components/Dashboard";
@@ -49,8 +50,9 @@ function App() {
       <SmoothScroll />
       <Preloader />
       <ScrollProgress />
+      <LightFlow dim={view !== "search"} />
       <Navbar view={view} setView={setView} openSettings={openSettings} />
-      <div className="flex-1">
+      <div className="relative z-[1] flex-1">
         {view === "search" ? <SearchView /> : (
           <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
             <ViewTransition k={view + (view === "settings" ? settingsTab : "")}>
@@ -130,13 +132,11 @@ function SearchView() {
       {/* HERO */}
       <section id="pretraga" className="relative -mt-20 overflow-hidden pt-20">
         <div aria-hidden className="gridlines pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_30%_0%,#000_30%,transparent)]" />
-        <div aria-hidden className="aurora pointer-events-none absolute top-1/3 -left-40 size-[480px] rounded-full bg-fg/[.06] blur-[110px]" />
-        <div aria-hidden className="aurora pointer-events-none absolute -top-48 right-[-15%] size-[720px] rounded-full bg-accent/15 blur-[120px]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:pt-20">
           <div className="min-w-0">
             <div className="rise"><StepLoop /></div>
             <h1 key={getLang()} className="mt-6 text-[2.9rem] leading-[0.98] font-extrabold sm:text-7xl" data-split="load">
-              {t("Nađi biznise")} <span className="text-primary">{t("bez sajta.").replace(" ", "\u00a0")}</span><br />{t("Pre konkurencije.")}
+              {t("Nađi biznise")} <span className="accent-serif text-primary">{t("bez sajta.").replace(" ", "\u00a0")}</span><br />{t("Pre konkurencije.")}
             </h1>
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-muted-fg" style={{ animationDelay: ".35s" }}>
               {t("FinderLead skenira Google Maps, pronalazi biznise koji nemaju website i od njihovih recenzija pravi gotov sajt ili prompt za tvog AI agenta.")}
@@ -183,7 +183,7 @@ function SearchView() {
 
       {/* RESULTS */}
       {showResults && (
-        <section ref={resultsRef} className="scroll-mt-24 bg-bg" aria-label={t("Rezultati")}>
+        <section ref={resultsRef} className="scroll-mt-24" aria-label={t("Rezultati")}>
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
             {error && <div role="alert" className="mb-6 rounded-2xl border border-danger/30 bg-danger-soft px-5 py-4 text-sm text-danger"><b>{t("Pretraga nije uspela.")}</b> {t(error)}</div>}
             {loading && <ScanningState category={category} city={city} />}
@@ -193,6 +193,7 @@ function SearchView() {
       )}
 
       <HowItWorksPinned />
+      <Manifesto />
       <Examples />
       <PricingSection />
       <FinalCta />
@@ -328,7 +329,7 @@ function ScanningState({ category, city }: { category: string; city: string }) {
 function Marquee() {
   const items = CATEGORIES.map((c) => c.label);
   return (
-    <div className="relative overflow-hidden border-y border-border bg-card py-5" aria-hidden>
+    <div className="relative overflow-hidden border-y border-border bg-card/60 py-5" aria-hidden>
       <div data-skew><div className="marquee flex w-max gap-10 whitespace-nowrap">
         {[...items, ...items].map((t, i) => (
           <span key={i} className="flex items-center gap-10 font-display text-2xl font-extrabold tracking-tight text-fg/85 sm:text-3xl">
