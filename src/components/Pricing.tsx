@@ -60,7 +60,7 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
           const featured = id === "pro";
           const current = !!user && plan.id === id;
           return (
-            <div key={id} className={`relative flex flex-col rounded-[26px] border p-6 transition duration-300 hover:-translate-y-1 sm:p-8 ${featured ? "plan-hl shadow-[0_20px_50px_-30px_rgba(180,140,40,.45)]" : "border-border bg-card shadow-soft"}`}>
+            <div key={id} className={`relative flex flex-col rounded-[26px] border p-6 transition duration-300 hover:-translate-y-1 sm:p-8 ${featured ? "plan-hl shadow-[0_24px_60px_-28px_rgba(43,143,224,.55)]" : "border-border bg-card shadow-soft"}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className={`rounded-xl px-3.5 py-1.5 font-display text-[17px] font-semibold ${CHIP[id]}`}>{p.name}</span>
                 {current && <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success">{t("Tvoj plan")}</span>}

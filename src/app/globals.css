@@ -3,7 +3,7 @@
 /* FinderLead — monochrome like the logo (ink + paper), one signal colour: the lens blue.
    Light values on bare :root, dark via system preference or explicit data-theme. */
 :root {
-  --plan-hl-from: #FFFEF9; --plan-hl-to: #FFF5DC; --plan-hl-border: #F2DFA8;
+  --plan-hl-from: #FAFDFF; --plan-hl-to: #E3F1FD; --plan-hl-border: #A9D3F7;
   --bg: #F5F5F6;
   --fg: #0B0B0C;
   --card: #FFFFFF;
@@ -41,7 +41,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --plan-hl-from: #15130D; --plan-hl-to: #1E1A0F; --plan-hl-border: #4A3F22;
+    --plan-hl-from: #0C131B; --plan-hl-to: #0E2033; --plan-hl-border: #1F4E78;
     --bg: #07070A; --fg: #F3F3F5; --card: #101014; --muted: #18181E; --muted-fg: #9B9BA8; --border: #23232B;
     --primary: #5AAEF3; --primary-strong: #2B8FE0; --primary-soft: #0E1F31;
     --accent: #5AAEF3; --accent-strong: #8CC6F7; --accent-soft: #0E1F31;
@@ -57,7 +57,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --plan-hl-from: #15130D; --plan-hl-to: #1E1A0F; --plan-hl-border: #4A3F22;
+  --plan-hl-from: #0C131B; --plan-hl-to: #0E2033; --plan-hl-border: #1F4E78;
   --bg: #07070A; --fg: #F3F3F5; --card: #101014; --muted: #18181E; --muted-fg: #9B9BA8; --border: #23232B;
   --primary: #5AAEF3; --primary-strong: #2B8FE0; --primary-soft: #0E1F31;
   --accent: #5AAEF3; --accent-strong: #8CC6F7; --accent-soft: #0E1F31;
