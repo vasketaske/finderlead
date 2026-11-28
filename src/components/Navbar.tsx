@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, CreditCard, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Palette, ShieldCheck, Sun, UserRound, X } from "lucide-react";
+import { ArrowRight, ChevronDown, CreditCard, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Palette, ShieldCheck, Sun, UserRound, X } from "lucide-react";
 import { RoleBadge } from "./Dashboard";
 import { LangSwitch } from "./LangSwitch";
 import { Logo, LogoMark } from "./Logo";
@@ -31,8 +31,6 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
   const [section, setSection] = useState("pretraga");
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
   const locked = useRef(false); // true while a click-initiated smooth scroll is running
   const active = view === "search" ? section : view;
 
@@ -44,8 +42,6 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
       raf = 0;
       const y = window.scrollY;
       setScrolled(y > 8);
-      // hide while scrolling down past the hero, show again on any upward scroll
-      if (Math.abs(y - lastY.current) > 6) { setHidden(y > lastY.current && y > 480); lastY.current = y; }
       if (view !== "search" || locked.current) return;
       const ids = ITEMS.filter((i) => i.section).map((i) => i.section!);
       const line = 140;
@@ -93,67 +89,63 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
   }, [active, user, leads.length, items.length]);
 
   return (
-    <header className={`sticky z-40 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden && !menu && !locked.current ? "-translate-y-[110%]" : ""}`} style={{ top: "env(safe-area-inset-top, 0px)" }}>
-      {/* Clear at the top (part of the landing page); once you scroll, a single hairline separates it */}
-      <div className={`relative border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${scrolled || menu ? "border-border backdrop-blur-xl" : "border-transparent"}`}
-        style={{ background: scrolled || menu ? "var(--nav-bg)" : "transparent" }}>
-        <nav aria-label={t("Glavna navigacija")} className="relative mx-auto grid h-20 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-6">
-          <button onClick={() => go(ITEMS[0])} className="flex cursor-pointer items-center text-fg" aria-label={t("FinderLead početna")}>
-            <LogoMark size={30} className="sm:hidden" />
-            <Logo height={30} className="hidden sm:block" />
+    <header className="sticky top-0 z-40 h-20 px-3 sm:px-5" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+      {/* Floating capsule: clear glass with a hairline edge, a little tighter once you scroll */}
+      <div className={`nav-capsule relative mx-auto max-w-6xl rounded-full transition-[margin,box-shadow,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${scrolled || menu ? "nav-capsule-on mt-2.5" : "mt-4"}`}>
+        <nav aria-label={t("Glavna navigacija")} className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-3 pr-2 pl-5 transition-[height] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:pl-6 ${scrolled ? "h-14" : "h-16"}`}>
+          <button onClick={() => go(ITEMS[0])} className="flex w-fit cursor-pointer items-center text-fg" aria-label={t("FinderLead početna")}>
+            <LogoMark size={26} className="sm:hidden" />
+            <Logo height={26} className="hidden sm:block" />
           </button>
 
           <div className="hidden justify-center lg:flex">
-            <div className="seg-track relative flex items-center rounded-full p-1.5">
-              <span aria-hidden className="seg-pill absolute top-1.5 bottom-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: pill.left, width: pill.width }} />
+            <div className="relative flex items-center">
+              <span aria-hidden className="nav-indicator absolute top-1/2 h-9 -translate-y-1/2 rounded-full transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: pill.left, width: pill.width, opacity: pill.width ? 1 : 0 }} />
               {items.map((item) => {
                 const on = active === item.id;
-                const badge = item.view === "dashboard" && user ? leads.length : 0;
                 return (
                   <button key={item.id} ref={(el) => { refs.current[item.id] = el; }} onClick={() => go(item)} aria-current={on ? "page" : undefined}
-                    className={`relative z-10 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-6 text-[15px] font-medium whitespace-nowrap transition-colors duration-300 xl:px-7 ${on ? "text-fg" : "text-muted-fg hover:text-fg"}`}>
+                    className={`relative z-10 inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[14px] font-medium whitespace-nowrap transition-colors duration-300 xl:px-5 ${on ? "text-fg" : "text-muted-fg hover:text-fg"}`}>
                     {t(item.label)}
-                    {badge ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-[11px] leading-none font-bold text-white tabular-nums">{badge}</span> : null}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="col-start-3 flex items-center justify-end gap-2">
-            <LangSwitch className="hidden sm:flex" />
-            <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? t("Uključi svetlu temu") : t("Uključi tamnu temu")} title={theme === "dark" ? t("Svetla tema") : t("Tamna tema")}>
-              <span className="grid size-10 place-items-center text-fg">{theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</span>
+          <div className="col-start-3 flex items-center justify-end gap-1.5">
+            <LangSwitch className="hidden scale-90 sm:flex" />
+            <button onClick={toggle} className="grid size-10 cursor-pointer place-items-center rounded-full text-muted-fg transition hover:bg-muted hover:text-fg" aria-label={theme === "dark" ? t("Uključi svetlu temu") : t("Uključi tamnu temu")} title={theme === "dark" ? t("Svetla tema") : t("Tamna tema")}>
+              {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
             </button>
-            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(DASHBOARD_ITEM)} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
+            <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />
+            {!ready ? <span className="h-10 w-32 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(DASHBOARD_ITEM)} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
               <>
-                <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">{t("Prijava")}</button>
-                <button onClick={() => openAuth("register")} className="ring-btn cursor-pointer">
-                  <span className="flex h-10 items-center px-5 text-[15px] font-medium text-fg sm:px-7">
-                    <span className="hidden sm:inline">{t("Napravi nalog")}</span><span className="sm:hidden">{t("Nalog")}</span>
-                  </span>
+                <button onClick={() => openAuth("login")} className="hidden h-10 cursor-pointer items-center rounded-full px-4 text-[14px] font-medium text-muted-fg transition hover:bg-muted hover:text-fg md:inline-flex">{t("Prijava")}</button>
+                <button onClick={() => openAuth("register")} className="nav-cta group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full whitespace-nowrap pr-3.5 pl-4 text-[14px] font-semibold sm:pr-4 sm:pl-5">
+                  <span className="hidden sm:inline">{t("Počni besplatno")}</span><span className="sm:hidden">{t("Nalog")}</span>
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
                 </button>
               </>
             )}
-            <button onClick={() => setMenu((m) => !m)} className="ring-btn cursor-pointer lg:hidden" aria-expanded={menu} aria-label={menu ? t("Zatvori meni") : t("Otvori meni")}>
-              <span className="grid size-10 place-items-center text-fg">{menu ? <X className="size-5" /> : <Menu className="size-5" />}</span>
+            <button onClick={() => setMenu((m) => !m)} className="grid size-10 cursor-pointer place-items-center rounded-full text-fg transition hover:bg-muted lg:hidden" aria-expanded={menu} aria-label={menu ? t("Zatvori meni") : t("Otvori meni")}>
+              {menu ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
         </nav>
-      </div>
 
-      {menu && (
-        <div className="pop absolute inset-x-3 top-[calc(100%+8px)] rounded-3xl border border-border bg-card p-2 shadow-float lg:hidden">
-          {items.map((item) => (
-            <button key={item.id} onClick={() => go(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl px-4 text-left text-[15px] font-semibold transition ${active === item.id ? "seg-pill" : "hover:bg-muted"}`}>
-              {t(item.label)}
-              {item.view === "dashboard" && user && leads.length ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">{leads.length}</span> : null}
-            </button>
-          ))}
-          <div className="mt-1 flex items-center justify-between rounded-2xl px-4 py-2 sm:hidden"><span className="text-sm font-semibold text-muted-fg">{t("Jezik")}</span><LangSwitch /></div>
-          {!user && <button onClick={() => { setMenu(false); openAuth("login"); }} className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-border font-semibold md:hidden">{t("Prijava")}</button>}
-        </div>
-      )}
+        {menu && (
+          <div className="pop absolute inset-x-0 top-[calc(100%+8px)] rounded-3xl border border-border bg-card p-2 shadow-float lg:hidden">
+            {items.map((item) => (
+              <button key={item.id} onClick={() => go(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl px-4 text-left text-[15px] font-semibold transition ${active === item.id ? "bg-muted" : "hover:bg-muted"}`}>
+                {t(item.label)}
+              </button>
+            ))}
+            <div className="mt-1 flex items-center justify-between rounded-2xl px-4 py-2 sm:hidden"><span className="text-sm font-semibold text-muted-fg">{t("Jezik")}</span><LangSwitch /></div>
+            {!user && <button onClick={() => { setMenu(false); openAuth("login"); }} className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-border font-semibold md:hidden">{t("Prijava")}</button>}
+          </div>
+        )}
+      </div>
     </header>
   );
 }
@@ -182,7 +174,7 @@ function UserMenu({ onLogout, onDashboard, onAdmin, onSettings, onUpgrade }: { o
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="ring-btn cursor-pointer">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="cursor-pointer rounded-full transition hover:bg-muted">
         <span className="flex h-10 items-center gap-2 pr-3 pl-1">
           <span className={`grid size-8 place-items-center rounded-full font-display text-xs font-bold ${user.role !== "user" ? "bg-[#2B8FE0] text-white" : "bg-fg text-bg"}`}>{initials(user.name)}</span>
           <span className="hidden max-w-28 truncate text-sm font-medium text-fg xl:inline">{user.name.split(" ")[0]}</span>
