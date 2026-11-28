@@ -17,6 +17,8 @@
 
 ## Beat sheet
 
+> Updated: final cut is 30 s (see scene.js `T`). Beats below are the original 45 s plan.
+
 | Time | Bars | Section | Picture (cursor-driven) | ★ Payoff |
 |---|---|---|---|---|
 | 0.0–2.0 | 1 | Hook | Empty canvas, the search container sits small and empty. Cursor arrives, clicks the category field. | |

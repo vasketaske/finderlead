@@ -3,7 +3,7 @@
 import fs from "fs";
 import { writeWav } from "./wav.mjs";
 
-const SR = 44100, BPM = 120, BEAT = 60 / BPM, DUR = 45;
+const SR = 44100, BPM = 120, BEAT = 60 / BPM, DUR = 30;
 const N = Math.round(SR * DUR);
 const L = new Float32Array(N), R = new Float32Array(N);
 
@@ -18,10 +18,10 @@ const add = (t0, fn, len, pan = 0, gain = 1) => {
 };
 const midi = (m) => 440 * 2 ** ((m - 69) / 12);
 
-// Song map (seconds): 0–4 intro (pad + hats + typing feel), drop beat 3.5–4.0,
-// 4–37.5 full groove, drop 37.5–38.0, 38–43 lockup (pad + downbeat kicks), 43–45 back to intro texture (loop).
-const section = (t) => (t < 4 ? "intro" : t < 37.5 ? "groove" : t < 38 ? "drop" : t < 43 ? "lockup" : "intro");
-const dropped = (t) => (t >= 3.5 && t < 4) || (t >= 37.5 && t < 38);
+// Song map (seconds): 0–2 intro (pad + hats = typing grid), drop 1.5–2.0, 2–23.5 full groove,
+// drop 23.5–24.0, 24–28 lockup (pad + downbeat kicks), 28–30 back to the intro texture so the loop is seamless.
+const section = (t) => (t < 2 ? "intro" : t < 23.5 ? "groove" : t < 24 ? "drop" : t < 28 ? "lockup" : "intro");
+const dropped = (t) => (t >= 1.5 && t < 2) || (t >= 23.5 && t < 24);
 
 // --- instruments ---
 const kick = (t) => {

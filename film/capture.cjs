@@ -4,7 +4,12 @@ const fs = require("fs");
 const B = "https://finderlead.vercel.app"; // shown in the UI; every request is answered by the local server below
 const LOCAL = process.env.FILM_LOCAL || "http://localhost:80";
 const OUT = "film/assets";
-const manifest = {};
+const manifest = { boxes: {} };
+// remembers where a control sits inside a captured crop (CSS px), so the film's cursor hits the real button
+const rel = async (loc, parent, name) => {
+  const a = await loc.boundingBox(), b = await parent.boundingBox();
+  manifest.boxes[name] = { x: Math.round(a.x - b.x), y: Math.round(a.y - b.y), w: Math.round(a.width), h: Math.round(a.height) };
+};
 const shot = async (loc, name, opts = {}) => {
   await loc.screenshot({ path: `${OUT}/${name}.png`, ...opts });
   const box = await loc.boundingBox();
@@ -36,6 +41,7 @@ const shot = async (loc, name, opts = {}) => {
   const city = p.locator("form[role=search] input").first();
   await city.fill(""); await p.mouse.move(5, 5); await p.waitForTimeout(200);
   await shot(form, "search-empty");
+  await rel(city, form, "bar.location"); await rel(p.locator("form[role=search] button[type=submit]"), form, "bar.scan");
   const prompt = "Belgrade";
   for (let i = 1; i <= prompt.length; i++) { await city.fill(prompt.slice(0, i)); await p.waitForTimeout(60); await shot(form, `search-type-${String(i).padStart(2, "0")}`); }
   await p.locator("body").click({ position: { x: 5, y: 600 } });
@@ -60,6 +66,7 @@ const shot = async (loc, name, opts = {}) => {
   const cards = p.locator(".spot");
   const n = await cards.count();
   for (let i = 0; i < Math.min(n, 5); i++) await shot(cards.nth(i), `card-${i}`);
+  manifest.cardGap = await cards.evaluateAll((els) => els[1].getBoundingClientRect().top - els[0].getBoundingClientRect().bottom);
   manifest.cardNames = await cards.evaluateAll((els) => els.slice(0, 5).map((e) => e.querySelector("p,h3")?.textContent?.trim()));
   const sort = p.getByRole("combobox", { name: "Sort" });
   await shot(sort.locator("xpath=.."), "sort");
@@ -72,11 +79,16 @@ const shot = async (loc, name, opts = {}) => {
   await shot(detail, "detail", { clip: undefined });
   await p.getByRole("tab", { name: /Website/ }).click(); await p.waitForTimeout(500);
   await shot(detail, "detail-website");
+  await rel(p.getByRole("button", { name: "Open editor" }), detail, "detail.openEditor");
 
   // 6. editor: default, recoloured, new font; full-height site preview for each
   await p.getByRole("button", { name: "Open editor" }).click(); await p.waitForTimeout(2500);
   const dialog = p.locator("[role=dialog]").last();
   await shot(dialog, "editor");
+  await rel(dialog.locator("button[aria-label='Color #2563EB']"), dialog, "editor.blue");
+  await rel(dialog.getByRole("combobox", { name: "Heading font" }), dialog, "editor.font");
+  await rel(dialog.getByRole("button", { name: /Publish website/ }), dialog, "editor.publish");
+  await rel(dialog.locator("iframe"), dialog, "editor.preview");
   const frame = async (name) => {
     const fr = await (await dialog.locator("iframe").elementHandle()).contentFrame();
     await fr.evaluate(() => { document.querySelectorAll(".reveal").forEach((e) => e.classList.add("on")); window.scrollTo(0, 0); });
@@ -90,12 +102,17 @@ const shot = async (loc, name, opts = {}) => {
   await shot(dialog, "editor-recolor"); await frame("site-recolor");
   await dialog.getByRole("combobox", { name: "Heading font" }).click(); await p.waitForTimeout(250);
   await shot(p.locator(".select-pop"), "font-menu");
+  await rel(p.locator(".select-pop [role=option]").filter({ hasText: "Space Grotesk" }), p.locator(".select-pop"), "fontmenu.spaceGrotesk");
+  await rel(p.locator(".select-pop"), dialog, "editor.fontMenu");
   await p.locator(".select-pop [role=option]").filter({ hasText: "Space Grotesk" }).click(); await p.waitForTimeout(2500);
   await shot(dialog, "editor-font"); await frame("site-font");
 
   // 7. publish
   await dialog.getByRole("button", { name: /Publish website/ }).click(); await p.waitForTimeout(2500);
   await shot(dialog, "editor-published");
+  const onlineBar = dialog.locator("div").filter({ hasText: /^Website is online/ }).last();
+  await rel(onlineBar, dialog, "published.bar");
+  await rel(dialog.getByRole("button", { name: "Copy link" }), dialog, "published.copy");
   manifest.publishedUrl = await dialog.locator("a[href*='/s/']").first().getAttribute("href");
 
   // 8. My leads: save the lead, open Dashboard from the profile menu, step the status to "Client"
@@ -111,6 +128,14 @@ const shot = async (loc, name, opts = {}) => {
   for (const [id, label] of [["new", "New"], ["contacted", "Contacted"], ["offer", "Offer sent"], ["won", "Client"]]) {
     if (id !== "new") { await row.getByRole("combobox", { name: "Status" }).click(); await p.waitForTimeout(200); await p.locator(".select-pop [role=option]").filter({ hasText: new RegExp("^" + label) }).first().click(); await p.waitForTimeout(700); }
     await shot(row, `lead-${id}`); await shot(pipe, `pipeline-${id}`);
+    if (id === "new") {
+      await rel(row.getByRole("combobox", { name: "Status" }), row, "lead.status");
+      await row.getByRole("combobox", { name: "Status" }).click(); await p.waitForTimeout(250);
+      const menu = p.locator(".select-pop"); await shot(menu, "status-menu");
+      await rel(menu, row, "lead.menu");
+      for (const [k, l] of [["contacted", "Contacted"], ["offer", "Offer sent"], ["won", "Client"]]) await rel(menu.locator("[role=option]").filter({ hasText: new RegExp("^" + l) }).first(), menu, `statusmenu.${k}`);
+      await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+    }
   }
   fs.writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 2));
   await b.close();

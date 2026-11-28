@@ -1,4 +1,102 @@
 {
+  "boxes": {
+    "bar.location": {
+      "x": 278,
+      "y": 32,
+      "w": 184,
+      "h": 23
+    },
+    "bar.scan": {
+      "x": 478,
+      "y": 7,
+      "w": 121,
+      "h": 56
+    },
+    "detail.openEditor": {
+      "x": 508,
+      "y": 513,
+      "w": 155,
+      "h": 44
+    },
+    "editor.blue": {
+      "x": 236,
+      "y": 109,
+      "w": 36,
+      "h": 36
+    },
+    "editor.font": {
+      "x": 16,
+      "y": 250,
+      "w": 327,
+      "h": 42
+    },
+    "editor.publish": {
+      "x": 1260,
+      "y": 12,
+      "w": 164,
+      "h": 40
+    },
+    "editor.preview": {
+      "x": 381,
+      "y": 86,
+      "w": 1038,
+      "h": 793
+    },
+    "fontmenu.spaceGrotesk": {
+      "x": 7,
+      "y": 305,
+      "w": 313,
+      "h": 43
+    },
+    "editor.fontMenu": {
+      "x": 16,
+      "y": 300,
+      "w": 327,
+      "h": 342
+    },
+    "published.bar": {
+      "x": 0,
+      "y": 65,
+      "w": 1440,
+      "h": 41
+    },
+    "published.copy": {
+      "x": 585,
+      "y": 75,
+      "w": 63,
+      "h": 20
+    },
+    "lead.status": {
+      "x": 625,
+      "y": 32,
+      "w": 136,
+      "h": 40
+    },
+    "lead.menu": {
+      "x": 625,
+      "y": 80,
+      "w": 180,
+      "h": 227
+    },
+    "statusmenu.contacted": {
+      "x": 7,
+      "y": 50,
+      "w": 166,
+      "h": 43
+    },
+    "statusmenu.offer": {
+      "x": 7,
+      "y": 92,
+      "w": 166,
+      "h": 43
+    },
+    "statusmenu.won": {
+      "x": 7,
+      "y": 135,
+      "w": 166,
+      "h": 43
+    }
+  },
   "search-empty": {
     "w": 606,
     "h": 70
@@ -67,6 +165,7 @@
     "w": 503,
     "h": 138
   },
+  "cardGap": 12,
   "cardNames": [
     "Kafana Stari Hrast",
     "Trattoria Sole",
@@ -120,7 +219,7 @@
     "w": 1440,
     "h": 900
   },
-  "publishedUrl": "https://finderlead.vercel.app/s/kafana-stari-hrast-3458",
+  "publishedUrl": "https://finderlead.vercel.app/s/kafana-stari-hrast-20e7",
   "lead-new": {
     "w": 1232,
     "h": 103
@@ -128,6 +227,10 @@
   "pipeline-new": {
     "w": 1232,
     "h": 110
+  },
+  "status-menu": {
+    "w": 180,
+    "h": 227
   },
   "lead-contacted": {
     "w": 1232,

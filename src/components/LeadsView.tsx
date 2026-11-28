@@ -75,7 +75,7 @@ export function LeadsView({ onSearch, embedded = false }: { onSearch: () => void
           {LEAD_STATUSES.map((s) => counts[s.id] > 0 && <div key={s.id} style={{ width: `${(counts[s.id] / total) * 100}%`, background: STATUS_BAR[s.id] }} />)}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2" role="tablist" aria-label={t("Filter po statusu")}>
-          <FilterChip active={filter === "all"} onClick={() => setFilter("all")} label="Svi" count={leads.length} />
+          <FilterChip active={filter === "all"} onClick={() => setFilter("all")} label={t("Svi")} count={leads.length} />
           {LEAD_STATUSES.map((s) => <FilterChip key={s.id} active={filter === s.id} onClick={() => setFilter(s.id)} label={t(s.label)} count={counts[s.id]} dot={STATUS_BAR[s.id]} />)}
           {leads.length > 0 && (
             <button onClick={() => (plan.id === "free" ? openUpgrade(t("CSV izvoz je u Pro i Ultra planu")) : exportCsv(shown))} className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold transition hover:bg-muted">
