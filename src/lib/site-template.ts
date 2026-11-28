@@ -166,7 +166,7 @@ footer{padding:36px 0;color:#6b7280;font-size:14px;text-align:center}
 <body>
 <nav><div class="wrap"><a class="logo" href="#">${esc(b.name)}</a>
 <div class="links">${o.show.services ? `<a href="#usluge">Usluge</a>` : ""}${o.show.reviews && b.reviews.length ? `<a href="#recenzije">Recenzije</a>` : ""}${o.show.hours ? `<a href="#lokacija">Lokacija</a>` : ""}
-${tel ? `<a class="btn btn-p" href="tel:${tel}">Pozovi</a>` : `<a class="btn btn-p" href="${esc(mapsLink)}">Mapa</a>`}</div></div></nav>
+${tel ? `<a class="btn btn-p" href="tel:${tel}">Pozovi</a>` : `<a class="btn btn-p" href="${esc(mapsLink)}" target="_blank" rel="noopener">Mapa</a>`}</div></div></nav>
 
 <header class="hero"><div class="wrap">
 ${b.rating ? `<span class="pill">${stars(b.rating)} <strong>${b.rating}</strong> · ${b.reviewCount} recenzija na Google-u</span>` : ""}
@@ -210,6 +210,8 @@ ${tel ? `<div class="float"><a class="btn btn-p" style="width:100%;justify-conte
 <script>
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// In-page links scroll inside this page (also when it is shown in a preview frame, where "#..." would otherwise load the parent site).
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const id=a.getAttribute('href').slice(1);const el=id&&document.getElementById(id);window.scrollTo({top:el?el.getBoundingClientRect().top+scrollY-72:0,behavior:'smooth'})});
 </script>
 </body></html>`;
 }
