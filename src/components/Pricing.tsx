@@ -66,7 +66,7 @@ export function PlanCards({ compact = false }: { compact?: boolean }) {
                 {current && <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success">{t("Tvoj plan")}</span>}
               </div>
               <p className="mt-6 flex items-baseline gap-1.5">
-                <span className="font-display text-5xl leading-none font-bold tracking-tight">{p.price}</span>
+                <span className="font-display text-[2.6rem] leading-none font-bold tracking-tight">{p.price}</span>
                 <span className="text-lg text-muted-fg">{t("/mesečno")}</span>
               </p>
               <p className={`mt-4 text-[17px] leading-snug text-muted-fg ${compact ? "" : "sm:min-h-[3.25rem]"}`}>{t(p.tagline)}</p>
@@ -99,7 +99,7 @@ export function PricingSection() {
     <section id="cene" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Jedan prodat sajt plaća godinu dana.")} last={2} /></h2>
+          <h2 key={getLang()} className="mt-2 text-3xl font-extrabold sm:text-5xl" data-split="scroll"><Accent text={t("Jedan prodat sajt plaća godinu dana.")} last={2} /></h2>
           <p className="mt-3 text-muted-fg" data-reveal>{t("Skeniraj besplatno. Kad nađeš klijente, otključaj sve lidove i pravi im sajtove.")}</p>
         </div>
         <div className="mt-12"><PlanCards /></div>

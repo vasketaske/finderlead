@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { createPortal } from "react-dom";
 import { Check, Copy, Download, ExternalLink, Globe, Loader2, Monitor, MousePointerClick, Plus, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
 import { buildSite, defaultSiteOptions, SITE_FONTS, type SiteOptions } from "@/lib/site-template";
@@ -154,9 +155,7 @@ export function SiteEditor({ d, onClose }: { d: BusinessDetails; onClose: () => 
             </div>
           </Group>
           <Group title={t("Font naslova")}>
-            <select value={o.font} onChange={(e) => set({ font: e.target.value })} className={field}>
-              {SITE_FONTS.map((f) => <option key={f}>{f}</option>)}
-            </select>
+            <Select label={t("Font naslova")} value={o.font} onChange={(v) => set({ font: v })} options={SITE_FONTS.map((f) => ({ value: f as string, label: f }))} className={`${field} w-full`} />
           </Group>
           <Group title={t("Naslovna")}>
             <Label text={t("Naslov")}><input value={o.headline} onChange={(e) => set({ headline: e.target.value })} className={field} /></Label>

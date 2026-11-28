@@ -637,4 +637,7 @@ export const EN: Record<string, string> = {
   "delatnosti, od picerija do advokata": "categories, from pizzerias to lawyers",
   "Google Maps je privremeno ograničio pretrage (potrošena kvota ili previše pretraga odjednom). Pokušaj ponovo za par minuta.": "Google Maps has temporarily limited searches (quota used up or too many searches at once). Try again in a few minutes.",
   "Google Maps ključ nema pristup Places API (New) ili mu je istekla naplata. Proveri ključ u Google Cloud konzoli.": "The Google Maps key has no access to Places API (New) or its billing has lapsed. Check the key in the Google Cloud console.",
+  "Pretraži…": "Search…",
+  "Nema rezultata.": "No results.",
+  "Delatnosti": "Categories",
 };

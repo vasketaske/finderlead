@@ -19,13 +19,13 @@ const ITEMS: Item[] = [
   { id: "primeri", label: t("Primeri"), section: "primeri", view: "search" },
   { id: "cene", label: t("Cene"), section: "cene", view: "search" },
   { id: "pitanja", label: t("Pitanja"), section: "pitanja", view: "search" },
-  { id: "dashboard", label: "Dashboard", view: "dashboard" },
 ];
+// Dashboard and Dev panel live in the profile menu, not the main navigation.
+const DASHBOARD_ITEM: Item = { id: "dashboard", label: "Dashboard", view: "dashboard" };
 const ADMIN_ITEM: Item = { id: "admin", label: t("Dev panel"), view: "admin" };
 
 export function Navbar({ view, setView, openSettings }: { view: View; setView: (v: View) => void; openSettings: OpenSettings }) {
   const { user, ready, leads, openAuth, logout, plan, openUpgrade, isStaff } = useAuth();
-  // The Dev panel is reached from the profile menu only, not the main navigation.
   const items = ITEMS;
   const { theme, toggle } = useTheme();
   const [section, setSection] = useState("pretraga");
@@ -125,7 +125,7 @@ export function Navbar({ view, setView, openSettings }: { view: View; setView: (
             <button onClick={toggle} className="ring-btn cursor-pointer" aria-label={theme === "dark" ? t("Uključi svetlu temu") : t("Uključi tamnu temu")} title={theme === "dark" ? t("Svetla tema") : t("Tamna tema")}>
               <span className="grid size-10 place-items-center text-fg">{theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</span>
             </button>
-            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(ITEMS[ITEMS.length - 1])} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
+            {!ready ? <span className="h-12 w-36 animate-pulse rounded-full bg-muted" /> : user ? <UserMenu onLogout={logout} onDashboard={() => go(DASHBOARD_ITEM)} onAdmin={isStaff ? () => go(ADMIN_ITEM) : undefined} onSettings={openSettings} onUpgrade={plan.id === "ultra" ? undefined : () => openUpgrade()} /> : (
               <>
                 <button onClick={() => openAuth("login")} className="hidden h-12 cursor-pointer rounded-full px-4 text-[15px] font-medium text-muted-fg transition hover:text-fg md:inline-flex md:items-center">{t("Prijava")}</button>
                 <button onClick={() => openAuth("register")} className="ring-btn cursor-pointer">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Select } from "./Select";
 import { createPortal } from "react-dom";
 import { BookmarkCheck, Crown, ExternalLink, Gift as GiftIcon, Globe, Loader2, Radar, Search, Shield, Sparkles, Trophy, Users, X, Zap } from "lucide-react";
 import { useAuth, initials } from "@/lib/client";
@@ -214,16 +215,12 @@ export function AdminView() {
                   <p className="mt-1 text-xs text-muted-fg">{u.planExpiresAt ? t("do {date}", { date: fmtDate(u.planExpiresAt) }) : u.plan === "free" ? t("od {date}", { date: fmtDate(u.createdAt) }) : t("bez roka")} · {t("{s} sken. · {l} lid. · {w} saj.", { s: u.scans, l: u.leads, w: u.sites })}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="sr-only" htmlFor={`plan-${u.id}`}>{t("Plan")}</label>
-                  <select id={`plan-${u.id}`} value={u.role === "user" ? u.plan : "ultra"} disabled={u.role !== "user"} onChange={(e) => patch(u, { plan: e.target.value })} className="h-10 cursor-pointer rounded-xl border border-border bg-bg px-2 text-sm font-semibold disabled:opacity-60">
-                    {(["free", "pro", "ultra"] as const).map((p) => <option key={p} value={p}>{PLANS[p].name}</option>)}
-                  </select>
+                  <Select label={t("Plan")} value={u.role === "user" ? u.plan : "ultra"} disabled={u.role !== "user"} onChange={(v) => patch(u, { plan: v })} menuWidth={140}
+                    options={(["free", "pro", "ultra"] as const).map((p) => ({ value: p as string, label: PLANS[p].name }))} className="h-10 rounded-xl border border-border bg-bg px-3 text-sm font-semibold" />
                   {user?.role === "dev" && u.id !== user.id && (
                     <>
-                      <label className="sr-only" htmlFor={`role-${u.id}`}>{t("Uloga")}</label>
-                      <select id={`role-${u.id}`} value={u.role} onChange={(e) => patch(u, { role: e.target.value })} className="h-10 cursor-pointer rounded-xl border border-border bg-bg px-2 text-sm font-semibold">
-                        <option value="user">{t("Korisnik")}</option><option value="admin">{t("Admin")}</option><option value="dev">Dev</option>
-                      </select>
+                      <Select label={t("Uloga")} value={u.role as string} onChange={(v) => patch(u, { role: v })} menuWidth={150}
+                        options={[{ value: "user", label: t("Korisnik") }, { value: "admin", label: t("Admin") }, { value: "dev", label: "Dev" }]} className="h-10 rounded-xl border border-border bg-bg px-3 text-sm font-semibold" />
                     </>
                   )}
                 </div>

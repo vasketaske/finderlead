@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "@/components/Select";
 import { LightFlow } from "@/components/LightFlow";
-import { ArrowUpDown, ChevronDown, Info, Loader2, MapPin, Search } from "lucide-react";
+import { ArrowUpDown, Briefcase, Car, ChevronDown, HeartPulse, Info, Loader2, MapPin, Search, ShoppingBag, Utensils, Wrench } from "lucide-react";
 import { AuthProvider, useAuth } from "@/lib/client";
 import { Navbar, type View } from "@/components/Navbar";
 import { AuthModal } from "@/components/AuthModal";
@@ -131,11 +132,12 @@ function SearchView() {
     <>
       {/* HERO */}
       <section id="pretraga" className="relative -mt-20 overflow-hidden pt-20">
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 48% 62% at 24% 48%, color-mix(in srgb, var(--bg) 82%, transparent), transparent 70%)" }} />
         <div aria-hidden className="gridlines pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_30%_0%,#000_30%,transparent)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:pt-20">
           <div className="min-w-0">
             <div className="rise"><StepLoop /></div>
-            <h1 key={getLang()} className="mt-6 text-[2.9rem] leading-[0.98] font-extrabold sm:text-7xl" data-split="load">
+            <h1 key={getLang()} className="mt-6 text-[2.5rem] leading-[0.98] font-extrabold sm:text-6xl" data-split="load">
               {t("Nađi biznise")} <span className="accent-serif text-primary">{t("bez sajta.").replace(" ", "\u00a0")}</span><br />{t("Pre konkurencije.")}
             </h1>
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-muted-fg" style={{ animationDelay: ".35s" }}>
@@ -145,13 +147,12 @@ function SearchView() {
             {/* Search — joined control group (21st.dev "Search Bar with Category Filter") */}
             <form onSubmit={scan} role="search" aria-label={t("Skeniranje Google Maps")} className="rise mt-9 max-w-2xl" style={{ animationDelay: ".45s" }}>
               <div className="flex flex-col rounded-2xl border border-border bg-card p-1.5 shadow-float focus-within:border-accent/60 focus-within:shadow-[var(--glow)] sm:flex-row sm:items-stretch">
-                <label className="relative flex cursor-pointer flex-col justify-center rounded-xl px-4 py-2 transition hover:bg-muted sm:w-56">
-                  <span className="text-[11px] font-bold tracking-[.14em] text-muted-fg uppercase">{t("Delatnost")}</span>
-                  <select value={category} onChange={(e) => setCategory(e.target.value)} className="cursor-pointer appearance-none bg-transparent pr-6 text-[15px] font-bold outline-none">
-                    {CATEGORY_GROUPS.map((g) => <optgroup key={g} label={t(g)}>{CATEGORIES.filter((c) => c.group === g).map((c) => <option key={c.label} value={c.label}>{t(c.label)}</option>)}</optgroup>)}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 bottom-3 size-4 text-muted-fg" aria-hidden />
-                </label>
+                <div className="relative flex flex-col justify-center rounded-xl px-4 py-2 transition hover:bg-muted sm:w-56">
+                  <span className="text-[11px] font-bold tracking-[.14em] text-muted-fg uppercase" aria-hidden>{t("Delatnost")}</span>
+                  <Select label={t("Delatnost")} value={category} onChange={setCategory} searchable menuWidth={300}
+                    options={CATEGORY_GROUPS.flatMap((g) => CATEGORIES.filter((c) => c.group === g).map((c) => ({ value: c.label as string, label: t(c.label), group: t(g) })))}
+                    className="w-full text-[15px] font-bold" />
+                </div>
                 <span aria-hidden className="mx-1 my-2 hidden w-px bg-border sm:block" />
                 <label className="flex flex-1 cursor-text flex-col justify-center rounded-xl px-4 py-2 transition hover:bg-muted">
                   <span className="text-[11px] font-bold tracking-[.14em] text-muted-fg uppercase">{t("Lokacija")}</span>
@@ -178,7 +179,7 @@ function SearchView() {
         </div>
       </section>
 
-      <Marquee />
+      <Marquee onPick={(c) => { setCategory(c); window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => document.querySelector<HTMLInputElement>('form[role=search] input')?.focus({ preventScroll: true }), 700); }} />
       <StatsBand />
 
       {/* RESULTS */}
@@ -249,21 +250,16 @@ function Results({ data, q, results, sort, setSort, minReviews, setMinReviews, s
         <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-              <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 shadow-soft">
+              <div className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card pl-3 shadow-soft">
                 <ArrowUpDown className="size-4 text-muted-fg" aria-hidden />
-                <span className="sr-only">{t("Sortiraj")}</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="cursor-pointer bg-transparent font-semibold outline-none">
-                  <option value="score">{t("Najbolji lidovi")}</option>
-                  <option value="reviews">{t("Najviše recenzija")}</option>
-                  <option value="rating">{t("Najbolja ocena")}</option>
-                </select>
-              </label>
-              <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 shadow-soft">
-                <span className="text-muted-fg">{t("Min. recenzija")}</span>
-                <select value={minReviews} onChange={(e) => setMinReviews(Number(e.target.value))} className="cursor-pointer bg-transparent font-semibold outline-none">
-                  {[0, 10, 50, 100].map((n) => <option key={n} value={n}>{n}+</option>)}
-                </select>
-              </label>
+                <Select label={t("Sortiraj")} value={sort} onChange={setSort} menuWidth={220} className="h-10 pr-3 font-semibold"
+                  options={[{ value: "score" as SortKey, label: t("Najbolji lidovi") }, { value: "reviews" as SortKey, label: t("Najviše recenzija") }, { value: "rating" as SortKey, label: t("Najbolja ocena") }]} />
+              </div>
+              <div className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card pl-3 shadow-soft">
+                <span className="text-muted-fg" aria-hidden>{t("Min. recenzija")}</span>
+                <Select label={t("Min. recenzija")} value={minReviews} onChange={setMinReviews} menuWidth={140} className="h-10 pr-3 font-semibold"
+                  options={[0, 10, 50, 100].map((n) => ({ value: n, label: `${n}+` }))} />
+              </div>
             </div>
             {results.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-muted-fg">{t("Nijedan ne prolazi filter. Smanji minimum recenzija.")}</div>
@@ -326,20 +322,33 @@ function ScanningState({ category, city }: { category: string; city: string }) {
   );
 }
 
-function Marquee() {
-  const items = CATEGORIES.map((c) => c.label);
+const GROUP_ICON: Record<string, typeof Utensils> = { "Hrana i piće": Utensils, "Lepota i zdravlje": HeartPulse, "Auto": Car, "Majstori i gradnja": Wrench, "Usluge": Briefcase, "Prodavnice": ShoppingBag };
+
+/** Two slow rows of every category, drifting in opposite directions. Hover pauses; a click picks the category. */
+function Marquee({ onPick }: { onPick: (label: string) => void }) {
+  const half = Math.ceil(CATEGORIES.length / 2);
+  const rows = [CATEGORIES.slice(0, half), CATEGORIES.slice(half)];
   return (
-    <div className="relative overflow-hidden border-y border-border bg-card/60 py-5" aria-hidden>
-      <div data-skew><div className="marquee flex w-max gap-10 whitespace-nowrap">
-        {[...items, ...items].map((t, i) => (
-          <span key={i} className="flex items-center gap-10 font-display text-2xl font-extrabold tracking-tight text-fg/85 sm:text-3xl">
-            {tr(t)}<LogoMark size={22} className="text-primary" />
-          </span>
-        ))}
-      </div></div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-card" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-card" />
-    </div>
+    <section aria-label={tr("Delatnosti")} className="marquee-wrap relative overflow-hidden border-y border-border py-6 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+      {rows.map((row, r) => (
+        <div key={r} className={`marquee-row flex w-max ${r ? "mt-3 marquee-rev" : ""}`} style={{ ["--dur" as string]: `${row.length * 4.5}s` }}>
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex gap-3 pr-3" aria-hidden={copy === 1 || undefined}>
+              {row.map((c) => {
+                const Icon = GROUP_ICON[c.group] ?? Briefcase;
+                return (
+                  <button key={c.label} type="button" tabIndex={copy ? -1 : 0} onClick={() => onPick(c.label)}
+                    className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card/80 py-2.5 pr-5 pl-2.5 text-[15px] font-semibold whitespace-nowrap shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary">
+                    <span className="grid size-8 place-items-center rounded-full bg-muted text-muted-fg transition group-hover:bg-primary group-hover:text-white"><Icon className="size-4" aria-hidden /></span>
+                    {tr(c.label)}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
   );
 }
 

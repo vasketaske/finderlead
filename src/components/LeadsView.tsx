@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Select } from "./Select";
 import { BookmarkPlus, Download, ExternalLink, Lock, Phone, Radar, Trash2 } from "lucide-react";
 import { InitialsTile, ScoreRing } from "./ui";
 import { PublishedSites } from "./PublishedSites";
@@ -107,11 +108,10 @@ export function LeadsView({ onSearch, embedded = false }: { onSearch: () => void
               </div>
               <div className="flex items-center gap-3">
                 <ScoreRing score={leadScore(l)} size={44} />
-                <label className="sr-only" htmlFor={`st-${l.id}`}>{t("Status")}</label>
-                <select id={`st-${l.id}`} value={l.status} onChange={(e) => updateLead(l.id, { status: e.target.value as LeadStatus })}
-                  style={{ boxShadow: `inset 3px 0 0 ${STATUS_BAR[l.status]}` }} className={`h-10 cursor-pointer rounded-xl border-0 px-3 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-primary ${STATUS_STYLE[l.status]}`}>
-                  {LEAD_STATUSES.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
-                </select>
+                <span className="rounded-xl" style={{ boxShadow: `inset 3px 0 0 ${STATUS_BAR[l.status]}` }}>
+                  <Select label={t("Status")} value={l.status} onChange={(v) => updateLead(l.id, { status: v })} menuWidth={180}
+                    options={LEAD_STATUSES.map((s) => ({ value: s.id as LeadStatus, label: t(s.label) }))} className={`h-10 min-w-[8.5rem] rounded-xl px-3 text-sm font-bold ${STATUS_STYLE[l.status]}`} />
+                </span>
               </div>
               <div>
                 <label className="sr-only" htmlFor={`note-${l.id}`}>{t("Beleška")}</label>
