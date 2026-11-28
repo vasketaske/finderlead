@@ -74,7 +74,7 @@ export function StatsBand() {
         {stats.map((s, i) => (
           <div key={s.label} className="border-t border-white/10 pt-6">
             <p className="font-mono text-xs text-white/45">{s.tag}</p>
-            <p className="mt-2 font-display text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
+            <p className="mt-2 font-display text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
               <span data-count={s.n}>{s.n}</span><span className="text-[#5AAEF3]">{s.suffix}</span>
             </p>
             <p className="mt-2 max-w-[26ch] font-mono text-xs leading-relaxed text-white/45">{s.label}</p>
@@ -182,7 +182,7 @@ export function HowItWorksPinned() {
       <div aria-hidden className="gridlines pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000,transparent)]" />
       <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pt-24 sm:px-6 lg:pt-28">
         <div>
-          <h2 key={getLang()} className="mt-2 text-3xl font-extrabold sm:text-5xl" data-split="scroll"><Accent text={t("Od mape do klijenta.")} /></h2>
+          <h2 key={getLang()} className="mt-2 text-4xl font-extrabold sm:text-6xl" data-split="scroll"><Accent text={t("Od mape do klijenta.")} /></h2>
         </div>
         <div className="hidden w-48 lg:block">
           <div className="h-1 overflow-hidden rounded-full bg-muted"><div ref={bar} className="h-full origin-left rounded-full bg-fg" /></div>
@@ -194,10 +194,10 @@ export function HowItWorksPinned() {
           <article key={t} className="grid w-full items-center gap-10 rounded-[32px] border border-border bg-card p-7 shadow-soft sm:p-10 lg:h-[calc(100vh-15rem)] lg:min-h-[460px] lg:w-[min(78vw,1080px)] lg:grid-cols-[1fr_1.1fr]">
             <div>
               <div className="flex items-center gap-4">
-                <span className="font-display text-6xl leading-none font-extrabold text-muted sm:text-7xl" aria-hidden>0{i + 1}</span>
+                <span className="font-display text-7xl leading-none font-extrabold text-muted sm:text-8xl" aria-hidden>0{i + 1}</span>
                 <span className="grid size-12 place-items-center rounded-2xl bg-fg text-bg"><Icon className="size-6" aria-hidden /></span>
               </div>
-              <h3 className="mt-6 text-2xl font-extrabold sm:text-3xl">{t}</h3>
+              <h3 className="mt-6 text-3xl font-extrabold sm:text-4xl">{t}</h3>
               <p className="mt-3 max-w-md text-lg leading-relaxed text-muted-fg">{d}</p>
             </div>
             <div className="py-4">{mock}</div>
@@ -239,7 +239,7 @@ export function Manifesto() {
           <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1px)] [background-size:22px_22px]" />
           <div aria-hidden className="absolute -top-1/3 left-1/2 size-[70vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.28),transparent_60%)]" />
           <div className="relative max-w-[min(68rem,80vw)] px-6 text-center">
-            <p aria-hidden className="font-display text-[clamp(1.8rem,4.4vw,4.2rem)] leading-[1.02] font-extrabold tracking-tight">
+            <p aria-hidden className="font-display text-[clamp(2rem,5.4vw,5.2rem)] leading-[1.02] font-extrabold tracking-tight">
               {lead.split(" ").map((w, i) => word(w, i))}
               {tail.split(" ").map((w, i) => word(w, 100 + i, true))}
             </p>
@@ -261,7 +261,7 @@ export function FinalCta() {
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(500px circle at var(--cx, 70%) var(--cy, 30%), rgba(43,143,224,.28), transparent 60%)" }} />
       <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-28 text-white/[.05]" data-parallax="0.25"><LogoMark size={520} /></div>
       <div className="relative mx-auto max-w-7xl px-4 py-32 sm:px-6 sm:py-40">
-        <h2 key={getLang()} className="max-w-4xl text-4xl leading-[0.95] font-extrabold sm:text-7xl" data-split="scroll"><Accent text={t("Sledeći klijent je već na mapi.")} last={2} /></h2>
+        <h2 key={getLang()} className="max-w-4xl text-5xl leading-[0.95] font-extrabold sm:text-8xl" data-split="scroll"><Accent text={t("Sledeći klijent je već na mapi.")} last={2} /></h2>
         <p className="mt-6 max-w-xl text-lg text-white/65" data-reveal>{t("Samo još ne zna da mu treba sajt. Skeniraj svoj grad za 10 sekundi i pošalji mu ga pre svih ostalih.")}</p>
         <div className="mt-10" data-reveal data-delay="0.15">
           <Magnetic strength={0.35}>

@@ -137,7 +137,7 @@ function SearchView() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:pt-20">
           <div className="min-w-0">
             <div className="rise"><StepLoop /></div>
-            <h1 key={getLang()} className="mt-6 text-[2.5rem] leading-[0.98] font-extrabold sm:text-6xl" data-split="load">
+            <h1 key={getLang()} className="mt-6 text-[2.9rem] leading-[0.98] font-extrabold sm:text-7xl" data-split="load">
               {t("Nađi biznise")} <span className="accent-serif text-primary">{t("bez sajta.").replace(" ", "\u00a0")}</span><br />{t("Pre konkurencije.")}
             </h1>
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-muted-fg" style={{ animationDelay: ".35s" }}>
